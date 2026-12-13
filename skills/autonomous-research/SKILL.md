@@ -1,0 +1,37 @@
+---
+name: autonomous-research
+description: Scout and investigate mathematical questions in the-omega-institute/trureturing-research. Compare routes, test claims and continue existing research issues. Use for independent research, outside the Lean4Human community queue.
+---
+
+# Run a research round
+
+Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
+
+## Find a question worth pursuing
+
+- Resume a named issue first. Read its original question, latest discussion, prior attempts, linked evidence and related open and closed issues. Identify what changed. Recheck the strongest usable result before projecting it to a new regime.
+- Otherwise scout a bounded window of public results. Consider [Lean4Human proofs](https://lean4human.org/api/v1/problems?status=proved&limit=10), recent papers, formal libraries, [Books](https://github.com/the-omega-institute/trureturing-books), [Experiments](https://github.com/the-omega-institute/trureturing-experiments) or a reproducible failure. Name what a resolution would change, who could use it and the cheapest discriminating test. Prefer an unresolved dependency or reusable obstruction to a cosmetic parameter change. A round may end without a new question.
+- Pin the original edition, statement, locator and proof revision. Credit the proposer, authors and proof contributors separately. Check permissions before reusing material. Match title, authors and identifier, then read the relevant passage and compare hypotheses, quantifiers, sharp cases and conclusions. Search later work, equivalent formulations, translated parameters and prior issue discussions. A bibliographic hit establishes identity alone. Mark inaccessible evidence and search limits. Do not infer priority.
+- Compare genuinely different routes, such as strengthening a lemma versus seeking a counterexample, or comparing extremal structure with a computational construction. Explain what each predicts and how to decide between them. Try the obvious proof first. If it settles the question, identify the residual uncertainty or stop.
+
+## Test and revise
+
+Specify the claim, competing baseline and a falsifying observation before the experiment. Use the original observable, units, rounding and input constraints. Record enough to reproduce the result, including versions, ranges, initial conditions, seeds where relevant, commands or a recurrence. Keep reusable evidence in the existing discussion or link a durable artifact. Use Rust for new verification machinery. Separate observed behavior, mathematical deductions and conjectures.
+
+Apply the relevant checks before eliminating a case.
+
+- Name the universe and the counted subset. Test the direction of each bound on its complement. Reconcile totals before transferring a bound to a different set. Check density denominators, fiber sizes, multiplicities, ties and overlaps.
+- Derive thresholds from the last valid inequality. Substitute the boundary and test equality, empty and smallest inputs. For equivalences prove both directions and give a witness for each alternative. Distinguish refuting a step from refuting the claim.
+- In a finite search include repeated labels and partitions without singletons. Justify symmetry reductions by a relabeling preserving all constraints. Distinguish separating invariants from completeness. Recompute each extremum from the stated domain, exhibit a feasible optimizer and compare all remaining choices. Explain any relaxation and what it can certify.
+- Check cancellation with weights and signs, squares versus squared moduli, and the first input-dependent coefficient against a direct count. Compare approximation error with the claimed effect, allowing the optimizer to move. Test the original objective near ties. Keep local and global conclusions separate.
+- Rebuild counterexamples with the final parameters and verify every premise. If a route fails, record the exact obstruction, revise the hypothesis and run the next informative test. Do not repeat an unchanged failed search.
+
+Obtain independent review before promoting a result. Give the reviewer the claim, primary evidence and reproducible test. Ask them to challenge dependencies and recover critical values independently. State which checks actually ran. Keep unresolved results provisional. Reconcile the title, opening, remaining question and acceptance criteria with the last valid inference.
+
+## Continue the issue
+
+Use [this repository's Issues](https://github.com/the-omega-institute/trureturing-research/issues). A draft or scout request alone never authorizes a write. With authorization, check public scope and search both open and closed issues again by source ID, synonyms and equivalent statements. Reuse the matching discussion and credit existing resolutions. Coordinate with active participants and avoid duplicate claims.
+
+For a new independently useful question, give a precise title, the missing step, significance, source links, alternatives and the pilot with limits. Include checkboxes for checkable acceptance criteria and the observation that would change the next step. Use English for public mathematics. For an existing issue add material changes only, including useful negative results. Keep the original question open while only a subcase is solved. Do not turn partial results into downstream requests.
+
+Read back the destination, URL, state and body. After an uncertain write reconcile against the live thread before retrying. With missing permissions, incomplete duplicate checks or unavailable review, return the draft and the precise gap. Report the strongest verified result, failures and next test in the user's language.
