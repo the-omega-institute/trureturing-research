@@ -21,6 +21,7 @@ Specify the claim, competing baseline and a falsifying observation before the ex
 Apply the relevant checks before eliminating a case.
 
 - Name the universe and the counted subset. Test the direction of each bound on its complement. Reconcile totals before transferring a bound to a different set. Check density denominators, fiber sizes, multiplicities, ties and overlaps.
+- Before challenging an estimate, reconstruct which terms survive for each fixed input. Check whether uniqueness applies throughout the sum or only below a cutoff. A weaker bound after dropping a restriction does not invalidate the original estimate.
 - Derive thresholds from the last valid inequality. Substitute the boundary and test equality, empty and smallest inputs. For equivalences prove both directions and give a witness for each alternative. Distinguish refuting a step from refuting the claim.
 - In a finite search include repeated labels and partitions without singletons. Justify symmetry reductions by a relabeling preserving all constraints. Distinguish separating invariants from completeness. Recompute each extremum from the stated domain, exhibit a feasible optimizer and compare all remaining choices. Explain any relaxation and what it can certify.
 - Check cancellation with weights and signs, squares versus squared moduli, and the first input-dependent coefficient against a direct count. Compare approximation error with the claimed effect, allowing the optimizer to move. Test the original objective near ties. Keep local and global conclusions separate.
