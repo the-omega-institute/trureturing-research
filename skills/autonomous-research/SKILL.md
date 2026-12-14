@@ -9,7 +9,8 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 ## Find a question worth pursuing
 
-- Resume a named issue first. Read its original question, latest discussion, prior attempts, linked evidence and related open and closed issues. Identify what changed. Recheck the strongest usable result before projecting it to a new regime.
+- Resume a named issue first. Read its original question, latest discussion, prior attempts, linked evidence and related open and closed issues. If only a search excerpt is available, cite what it shows and flag missing context. Recheck the strongest usable result before projecting it to a new regime.
+- Before extending a run, distinguish the cited stopping point, the cases it settles and the budget ceiling. Anchor the proposed range to its starting point and check for overlap. If the original and latest reports give different starts, compare both. Base the next unfinished case on confirmed coverage. If uncertain, give a conditional start and the lookup needed to settle it.
 - When continuing someone else's calculation, recover the definition of each index before using it. If the excerpt leaves endpoints undefined, say so and compare plausible conventions on the smallest case where they differ. In particular, a trigger and the event it causes may be one step apart.
 - Otherwise scout a bounded window of public results. Consider [Lean4Human proofs](https://lean4human.org/api/v1/problems?status=proved&limit=10), recent papers, formal libraries, [Books](https://github.com/the-omega-institute/trureturing-books), [Experiments](https://github.com/the-omega-institute/trureturing-experiments) or a reproducible failure.
 - Check Lean4Human prior work with `GET /api/v1/problems?status=all&q=<encoded topic>&limit=50`. The default list misses proofs and disproofs. Use a short topic phrase and reserve a read for the matching statement and solution receipt. An error or a title miss leaves coverage unresolved.
@@ -57,3 +58,5 @@ Read back the destination, URL, state and body. After an uncertain write reconci
 ## Report numerical evidence
 
 Even in a short scout reply, show one checkable line for each decisive numerical claim. Prefer a bound with values substituted through the decision threshold. For a computation, give the inputs, command or recurrence and actual output. Before saying you evaluated a number, match it to a visible calculation or an executed command. Drop unsupported decimals, label estimates and credit external values. Leave unrun checks pending.
+
+Keep new runs separate from the published record. When reporting an extension, include a replay command or compact pseudocode with the stopping test and observed endpoint. A proposed run cannot advance the verified range.
