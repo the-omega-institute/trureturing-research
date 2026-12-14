@@ -22,6 +22,7 @@ Specify the claim, competing baseline and a falsifying observation before the ex
 
 Apply the relevant checks before eliminating a case.
 
+- Before using a small example as a numerical check, derive its expected counts independently from the definitions. Show a disjoint case split or enumerate the inputs directly. Matching the grand total can hide compensating errors across categories. If needed, shrink the example until you can verify each count.
 - Name the universe and the counted subset. Test the direction of each bound on its complement. Reconcile totals before transferring a bound to a different set. Check density denominators, fiber sizes, multiplicities, ties and overlaps.
 - Before challenging an estimate, reconstruct which terms survive for each fixed input. Check whether uniqueness applies throughout the sum or only below a cutoff. A weaker bound after dropping a restriction does not invalidate the original estimate.
 - Derive thresholds from the last valid inequality. Substitute the boundary and test equality, empty and smallest inputs. For equivalences prove both directions and give a witness for each alternative. Distinguish refuting a step from refuting the claim.
