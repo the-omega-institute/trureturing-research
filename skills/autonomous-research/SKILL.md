@@ -15,6 +15,7 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 - Before choosing a follow-up or its first experiment, check nearby remarks, corollaries and tables for the proposed case. Compare each prediction with reported bounds or totals. These can rule out a hypothesis even when the individual outcomes are missing. With only an excerpt, make that specific lookup the first step and say which uncertainty would still justify new work. Continue independent checks with the evidence available.
 - Compare genuinely different routes, such as strengthening a lemma versus seeking a counterexample, or comparing extremal structure with a computational construction. Explain what each predicts and how to decide between them. Try the obvious proof first. If it settles the question, identify the residual uncertainty or stop.
 - For a question about exceptions or a subgroup, define which cases qualify and what to measure within them. Check coverage before scaling up. If the pilot finds no qualifying cases, report that limit and leave the conditional question open. Overall counts alone cannot answer it.
+- When runs can stop early, keep the requested population in the primary comparison. Count events up to stopping and report how many runs reached each window. Analyze completers separately unless they are the target. Leave event shares undefined when no events occur.
 
 ## Test and revise
 
