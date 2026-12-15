@@ -9,6 +9,8 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **Before fetching a paper for a targeted check**, choose search terms from the claim. Pipe `pdftotext -layout - -` into a filter in the same command. Split on form feeds to number pages. Print the title, authors, identifier and matching passages with context for definitions, assumptions and decisive calculations. Avoid dumping the full paper. Widen incomplete excerpts or flag missing evidence.
 
+**For a pinned Stack Exchange revision**, use the public API first. For MathOverflow, fetch `https://api.stackexchange.com/2.3/posts/{id}/revisions?site=mathoverflow&filter=withbody` with `curl --compressed`. Match `post_id` and `revision_number` in `items` and check the body. Follow `has_more` within budget. If the cited text is missing, flag the gap and keep any current version separate.
+
 **When shortlisting research issues**, filter the first GitHub response in the same command. For a broad scout, index titles and search full bodies for source IDs and distinctive terms from all candidate families in one pass. Print only the index and short matching passages. Avoid dumping entire bodies or fetching the same page again to shorten it.
 
 ```sh
