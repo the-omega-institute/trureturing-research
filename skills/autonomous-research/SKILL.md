@@ -7,6 +7,14 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
 
+**When choosing where to spend time**, reserve the last three lines of the answer before starting the pilot. Shorten background first. Fill these in after the pilot, replacing failed routes.
+
+- A: concrete input, next check and what its result would decide for the researcher.
+- B: same time budget and detail. If blocked, give the first check for the missing prerequisite.
+- Choice: prefer ___ because its test can resolve ___ while the other can only ___. Switch if ___ (observable evidence). For a tie, give the deciding check.
+
+Limit each prediction to what the check can establish. For example, a nonnegative second variation leaves flat directions unresolved.
+
 **Before fetching a paper for a targeted check**, choose search terms from the claim. Pipe `pdftotext -layout - -` into a filter in the same command. Split on form feeds to number pages. Print the title, authors, identifier and matching passages with context for definitions, assumptions and decisive calculations. Avoid dumping the full paper. Widen incomplete excerpts or flag missing evidence.
 
 **For a pinned Stack Exchange revision**, use the public API first. For MathOverflow, fetch `https://api.stackexchange.com/2.3/posts/{id}/revisions?site=mathoverflow&filter=withbody` with `curl --compressed`. Match `post_id` and `revision_number` in `items` and check the body. Follow `has_more` within budget. If the cited text is missing, flag the gap and keep any current version separate.
@@ -115,8 +123,6 @@ For an existing issue add material changes only, including useful negative resul
 Read back the destination, URL, state and body. After an uncertain write reconcile against the live thread before retrying. With missing permissions, incomplete duplicate checks or unavailable review, return the draft and the precise gap. Report the strongest verified result, failures and next test in the user's language.
 
 ## Report the result
-
-For a choice between research directions, reserve one line per finalist after the pilot. For each, name a specific test within the same time budget and the decision its result would change, or identify the missing prerequisite. Compare the remaining tests, including any replacement for a failed route. Explain who benefits and what evidence would switch the choice. Leave priority open if neither has a clear advantage.
 
 Under **Prior results**, distinguish values supplied by the requester from those you verified in the original source. Check that each new computational result has its replay under **Run here**. If nothing ran, say so.
 
