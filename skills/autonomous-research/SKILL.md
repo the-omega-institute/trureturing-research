@@ -9,7 +9,17 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **Before fetching a paper for a targeted check**, choose search terms from the claim. Pipe `pdftotext -layout - -` into a filter in the same command. Split on form feeds to number pages. Print the title, authors, identifier and matching passages with context for definitions, assumptions and decisive calculations. Avoid dumping the full paper. Widen incomplete excerpts or flag missing evidence.
 
-**When shortlisting research issues**, filter GitHub's mixed list with `select(.pull_request == null)` before matching topics. Print only matching issues and relevant passages. Use reply counts to estimate size only. For shortlisted issues already identified, read `/issues/{number}/comments` directly even if a snapshot shows zero. Spend scarce reads on the replies before refreshing counts or repeating a pilot.
+**When shortlisting research issues**, filter the first GitHub response in the same command. For a broad scout, index titles and search full bodies for source IDs and distinctive terms from all candidate families in one pass. Print only the index and short matching passages. Avoid dumping entire bodies or fetching the same page again to shorten it.
+
+```sh
+jq -r --arg re 'source_id|distinctive phrase' '
+  .[] | select(.pull_request == null) |
+  ([.number,.state,.comments,.title] | @tsv),
+  ((.body // "") | match($re;"ig") as $m |
+   .[([0,$m.offset-80]|max):($m.offset+$m.length+80)] | @json)'
+```
+
+Check pagination before ruling out duplicates. For shortlisted issues, read `/issues/{number}/comments` directly even if a snapshot shows zero. Use counts only to estimate size. Check matches in context and read replies before repeating a pilot.
 
 For the latest update on an oldest-first thread, print a short index and only the newest matching reply per page. Capture GitHub's `Link` header (curl 7.84+), follow `rel="last"` directly when available, then work backward if needed. Reserve a read for the pinned source.
 
