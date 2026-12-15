@@ -7,6 +7,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
 
+**For computational checks, start with Run here: none documented.** To change it, run a reproducible command in the terminal and capture its output. This applies to in-memory checks too. If the scope prevents a terminal run, review the supplied evidence by hand and leave the run status unchanged.
+
 ## Find a question worth pursuing
 
 - Resume a named issue first. Read its original question, latest discussion, prior attempts, linked evidence and related open and closed issues. If only a search excerpt is available, cite what it shows and flag missing context. Recheck the strongest usable result before projecting it to a new regime.
@@ -70,6 +72,6 @@ When a proposed task is already solved, give a replacement only if you can state
 
 Even in a short scout reply, show the calculation behind each decisive number. For a hand proof, check that the cases cover the domain and substitute the bounds through the decision threshold. Test the opening claim against cases that pass an early filter but fail a later test. Name the condition each case fails. Keep uncovered cases provisional. Label estimates and credit external values separately.
 
-When discussing a computational search, separate **Prior results** from **Run here**. Credit the handoff or source for supplied values. For a rerun, include the exact executable snippet or a pinned program and invocation, with inputs, stopping test and observed output. This includes in-memory calculations. A tool name, recurrence or predicted table alone cannot establish reproduction. Check the evidence against a successful call in this run. If no replayable run is available, write **Run here: none documented**, show any hand deductions separately and leave new counts and dependent conclusions pending.
+When discussing a computation, credit supplied values under **Prior results**. For **Run here**, match each value to the captured output. Give a command that works in a fresh session, with its inputs, stopping test and observed output. Include the complete program or pin its source. Define any session variables and helpers. State what the code checks and which claims need separate evidence. Without a replayable run, leave new counts and dependent conclusions pending.
 
 For an independent computational cross-check, supply the same evidence for both methods and specify which outputs agreed. In a short reply, keep one runnable code block and its result before adding tables or mentioning a second method. Report only the checks readers can reproduce.
