@@ -13,7 +13,7 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 - B: same time budget and detail. If blocked, give the first check for the missing prerequisite.
 - Choice: prefer ___ because its test can resolve ___ while the other can only ___. Switch if ___ (observable evidence). For a tie, give the deciding check.
 
-Limit each prediction to what the check can establish. For example, a nonnegative second variation leaves flat directions unresolved.
+Before recommending another test on the pilot, substitute the results already known. If a total and one component determine the remainder, show the subtraction now. Choose a new input or a separately testable constraint whose outcome is still unknown. Limit each prediction to what the check can establish. For example, a nonnegative second variation leaves flat directions unresolved.
 
 **Before fetching a paper for a targeted check**, choose search terms from the claim. Pipe `pdftotext -layout - -` into a filter in the same command. Split on form feeds to number pages. Print the title, authors, identifier and matching passages with context for definitions, assumptions and decisive calculations. Avoid dumping the full paper. Widen incomplete excerpts or flag missing evidence.
 
