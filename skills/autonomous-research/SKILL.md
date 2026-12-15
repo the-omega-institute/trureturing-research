@@ -13,7 +13,9 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **Before computing**, state the decision, range and what would settle it either way. Check whether the proposed mechanism can operate in that range. A decisive bound counts as the pilot. Once no remaining observations could change the decision, stop that route without searching for examples outside the range. Preserve separately requested comparisons, enumerations and sampling plans.
 
-**For computational checks, start with Run here: none documented.** To change it, run a reproducible command in the terminal and capture its output. This applies to in-memory checks too. If the scope prevents a terminal run, review the supplied evidence by hand and leave the run status unchanged.
+**When a decision needs small counts**, check each category directly from the definitions. A correct total can hide incorrect multiplicities. For sampling, count solutions per input, including zeros, and derive the selection probabilities. When permitted, enumerate in memory in the terminal without writing files. For a hand count, justify each part of an exhaustive split or leave the count pending.
+
+**Run here** starts at *none documented*. Capture terminal output for every computation, including in-memory checks. Without execution, show hand deductions and leave computational claims pending.
 
 ## Find a question worth pursuing
 
@@ -45,13 +47,12 @@ Keep the original target in view. If a conjecture narrows the possible range of 
 
 Specify the claim, competing baseline and a falsifying observation before the experiment. Use the original observable, units, rounding and input constraints. Separate observations, deductions and conjectures.
 
-Record enough to reproduce the result, including versions, ranges, initial conditions, seeds where relevant, commands or a recurrence. Keep reusable evidence in the existing discussion or link a durable artifact. Use Rust for new verification machinery.
+Record versions, ranges, initial conditions and relevant seeds. Keep reusable evidence in the existing discussion or link a durable artifact. Use Rust for new verification machinery.
 
 Apply the relevant checks before eliminating a case.
 
 - Before choosing controls, write the proposed measurements in terms of counts. To test for additional information, condition the reference model on known totals. If one rate determines another, explain the forced change as arithmetic. Limit the conclusion to the count that varies and identify what else to measure before attributing a mechanism.
 - Trace two records through the calculation. A shared input or symmetry can force identical or mutually exclusive outcomes. Preserve each record's weight and evaluate shared inputs once. If independent sampling breaks a dependency, compare against a joint control or limit the claim to the independent reference model.
-- Before using a small example as a numerical check, derive its expected counts independently from the definitions. Show a disjoint case split or enumerate the inputs directly. Matching the grand total can hide compensating errors across categories. If needed, shrink the example until you can verify each count.
 - Name the universe and the counted subset. Test the direction of each bound on its complement. Reconcile totals before transferring a bound to a different set. Check density denominators, fiber sizes, multiplicities, ties and overlaps.
 - Before challenging an estimate, reconstruct which terms survive for each fixed input. Check whether uniqueness applies throughout the sum or only below a cutoff. A weaker bound after dropping a restriction does not invalidate the original estimate.
 - Derive thresholds from the last valid inequality. Substitute the boundary and test equality, empty and smallest inputs. For equivalences prove both directions and give a witness for each alternative. Distinguish refuting a step from refuting the claim.
@@ -78,6 +79,8 @@ Read back the destination, URL, state and body. After an uncertain write reconci
 
 ## Report the result
 
+Under **Prior results**, distinguish values supplied by the requester from those you verified in the original source. Under **Run here**, give a runnable command and its observed output before optional tables. Include the full program or pinned source, inputs, helpers, stopping rule and scope so the command works in a fresh session. In a short reply, keep one reproducible check. Claim a computational cross-check only with both replays and the matching values.
+
 Before recommending a joint search, price the first surviving case. If each component must pass a test, can you enumerate choices for just one component first? Compare candidate counts. Relax the other constraints in the most favorable direction and show why every solution would survive. Recommend the cheaper decisive screen first and run it when feasible. Passing it leaves joint feasibility open.
 
 When a proposed task is already solved, give a replacement only if you can state a concrete test that makes progress without solving the full target. Explain what each outcome would change. If all you have is a reformulation, label it and say no independent question emerged.
@@ -85,7 +88,3 @@ When a proposed task is already solved, give a replacement only if you can state
 In a short scout reply, finish checking a candidate before announcing success. If a check is still in progress, lead with the question and give the verdict after the evidence. If the candidate fails, name the failed condition and say what remains open. Keep any independently established result.
 
 Show the calculation behind each decisive number. For a hand proof, check that the cases cover the domain and substitute the bounds through the decision threshold. Keep uncovered cases provisional. Label estimates and credit external values separately.
-
-When discussing a computation, credit supplied values under **Prior results**. For **Run here**, match each value to the captured output. Give a command that works in a fresh session, with its inputs, stopping test and observed output. Include the complete program or pin its source. Define any session variables and helpers. State what the code checks and which claims need separate evidence. Without a replayable run, leave new counts and dependent conclusions pending.
-
-For an independent computational cross-check, supply the same evidence for both methods and specify which outputs agreed. In a short reply, keep one runnable code block and its result before adding tables or mentioning a second method. Report only the checks readers can reproduce.
