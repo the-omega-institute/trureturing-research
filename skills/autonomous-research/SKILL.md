@@ -46,7 +46,18 @@ Keep the title, authors, identifier and cited passage with its assumptions. For 
 
 **For a follow-up to an accepted Lean4Human result**, use the problem detail's `acceptedSolution.pullRequestNumber` to read `repos/OWNER/REPO/issues/NUMBER/comments` next, even after merge. Later replies can settle an extension outside the accepted theorem. Check the argument, credit the author and link the reply. Distinguish it from what was verified at `mergeSha`. Flag missing discussion coverage before recommending new work.
 
-**To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and the filtered replies below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
+**To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
+
+**Index replies on the first read** for each shortlisted thread, even if the issue reports zero comments. Keep the filter in the same command. A raw page can exceed the terminal limit.
+
+```sh
+gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
+  ([length,(map(.id)|unique|length)] | @tsv),
+  (.[] | [.id,.user.login,.body[:48]] | @tsv),
+  (.[-1] | select(. != null) | .html_url,.body)'
+```
+
+Compare distinct IDs across pages with the issue count. Check for truncated output before claiming full index coverage. Follow `rel="last"` for the latest evidence and work backward as needed. For a specific topic, filter by it before selecting the last body. Read relevant replies in context before repeating a pilot.
 
 **For work in progress in a source topic repository**, check its issues and PRs together. Prefer an available `gh api` for public GitHub reads. Filter the first page in the same command and check pagination.
 
@@ -71,14 +82,6 @@ jq -r --arg re 'source_id|distinctive phrase' '
 ```
 
 Compare distinct issue numbers with `total_count` across pages. Search can lag. For incomplete results or before opening an issue, check live `issues?state=all&per_page=100` pages, filtering out PRs and printing the same compact index. Report coverage gaps.
-
-**For each shortlisted thread**, filter the first comments read even if the snapshot shows few or zero replies. To check the latest evidence, print a short index and only the newest reply per page. For a specific topic, select matching replies before taking the last. Follow `rel="last"` directly when available, then work backward as needed. Read relevant replies in context before repeating a pilot.
-
-```sh
-gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
-  (.[] | [.id,.user.login,.body[:72]] | @tsv),
-  (.[-1] | select(. != null) | .html_url,.body)'
-```
 
 Report which replies you read in full separately from those indexed by excerpt. For broader checks on long threads, filter each page by specific filenames, theorem names, links or distinctive phrases. Keep common words and recurring numbers out of the pattern.
 
