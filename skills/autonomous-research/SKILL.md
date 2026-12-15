@@ -50,7 +50,7 @@ Before proposing an extension from an older preprint, compare the cited revision
 
 Keep the title, authors, identifier and cited passage with its assumptions. For a table include the headers, relevant rows and notes. Limit broader keyword matches separately so early hits cannot crowd out the cited evidence. Widen incomplete excerpts or flag missing evidence.
 
-**For a pinned Stack Exchange revision**, use the public API first. For MathOverflow, fetch `https://api.stackexchange.com/2.3/posts/{id}/revisions?site=mathoverflow&filter=withbody` with `curl --compressed`. Match `post_id` and `revision_number` in `items` and check the body. Follow `has_more` within budget. If the cited text is missing, flag the gap and keep any current version separate.
+**For Stack Exchange sources**, use `curl --compressed` with the public API first. For a current MathOverflow question use `https://api.stackexchange.com/2.3/questions/{id}?site=mathoverflow&filter=withbody`. Check `answer_count` and insert `/answers` after the ID for replies. For a pinned edition use `/posts/{id}/revisions` with the same parameters. Match `post_id` and `revision_number`. Read the body, follow `has_more` within budget and flag missing evidence. Keep current text separate from the cited revision.
 
 **For recent Lean4Human discussions**, start discovery with public issues and PRs ordered by update time. The proved list omits discussion on unproved topics. For example, sample threads with replies.
 
@@ -61,7 +61,7 @@ gh api -X GET search/issues -f q='org:lean4human is:public comments:>0' -f sort=
 
 Check the selected topic's opening and replies before proposing work. Compare comment timestamps if recency matters. Edits can also update a thread. State the sample limits and credit the latest relevant result.
 
-**For a follow-up to an accepted Lean4Human result**, use the problem detail's `acceptedSolution.pullRequestNumber` to read `repos/OWNER/REPO/issues/NUMBER/comments` next, even after merge. Later replies can settle an extension outside the accepted theorem. Check the argument, credit the author and link the reply. Distinguish it from what was verified at `mergeSha`. Flag missing discussion coverage before recommending new work.
+**For a follow-up to an accepted Lean4Human result**, use the problem detail's `acceptedSolution.pullRequestNumber` to run the filtered `gh api -i` comments query below next, even after merge. Prefer it for public GitHub reads when available. If using curl, keep headers inline with `-i` and separate them before parsing. Writing to `/dev/stderr` can fail under capture. Later replies can settle an extension outside the accepted theorem. Check the argument, credit the author and link the reply. Distinguish it from what was verified at `mergeSha`. Flag missing discussion coverage before recommending new work.
 
 **To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
 
@@ -76,7 +76,7 @@ gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
 
 Compare distinct IDs across pages with the issue count. Check for truncated output before claiming full index coverage. Follow `rel="last"` for the latest evidence and work backward as needed. For a specific topic, filter by it before selecting the last body. Read relevant replies in context before repeating a pilot.
 
-**For work in progress in a source topic repository**, check its issues and PRs together. Prefer an available `gh api` for public GitHub reads. Filter the first page in the same command and check pagination.
+**For work in progress in a source topic repository**, check its issues and PRs together. Filter the first page in the same command and check pagination.
 
 ```sh
 gh api -i 'repos/OWNER/REPO/issues?state=all&per_page=100' --jq '.[] |
@@ -139,7 +139,7 @@ Keep the original target in view. If a conjecture narrows the possible range of 
 - On an unproved Lean4Human topic, read the public admission audit at `target.baselineSha` (`lean/preparation/{target.id}/audit.json`). In one request inspect the clauses, boundary cases and source coverage by field. Keyword filters can miss arguments in another language. Check whether the review settles the proposed step. Flag unavailable evidence.
 - Before recommending a classification after a counterexample, look for a positive theorem with exceptions. Compare the formulas and domains, subtract all covered cases and check the remaining inputs directly when feasible. If the lookup is incomplete, make it the first test before scaling a search.
 - Under a request cap, number each URL before fetching it, including failed attempts, retries and each URL in a batch. Check the remaining count before each call. Search this repository early. Reserve a read for the leading issue's replies and check the proposed pilot against exclusions there. At the cap, name any missing checks. Read outstanding replies first on resumption and keep the pilot conditional.
-- When scouting a list, group related results. Read the leading candidate and a plausible alternative from another group. Check the latest replies on both before digging deeper into either. Cite what each has settled. If a discussion went unread, keep the comparison provisional. Prefer an unresolved dependency or reusable obstruction to a cosmetic parameter change.
+- When scouting a list, group related results. Read the leading candidate and a plausible alternative from another group. Budget for both discussions and the leading candidate's proof at `mergeSha` and original source. Check both discussions first. Cite what each has settled. If a discussion went unread, keep the comparison provisional. Prefer an unresolved dependency or reusable obstruction to a cosmetic parameter change.
 - Before recommending a new issue or the next experiment on an existing one, try the cheapest remaining informative case within budget. Reuse a published test with the new input when feasible. Include a case beyond those used to guess the pattern and check against known results where they overlap. Use the outcome to narrow or replace the proposal. If the test cannot run, say what is missing and keep the proposal provisional.
 - Pin the original edition, statement, locator and proof revision. Credit the proposer, authors and proof contributors separately. Check permissions before reusing material. Search later work, equivalent formulations, translated parameters and prior issue discussions. Do not infer priority.
 - Treat recalled paper IDs as leads. If the identity differs, flag the mismatch and search by title or author within budget. Before attributing a result, compare the passage's assumptions, quantifiers, sharp cases and conclusion. Report inaccessible sources and search limits. Label unchecked references and present independent deductions separately.
