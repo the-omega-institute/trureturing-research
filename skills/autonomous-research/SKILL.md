@@ -13,7 +13,7 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **Before investing in a new method**, include a comparable baseline in the pilot. If the method bundles several changes, try a sequence of simpler moves on the same inputs, checking each intermediate state. Match search depth or available data where relevant. Report which cases only the new method solves and compare cost separately. If the comparison is infeasible, make it the first follow-up and keep the advantage provisional.
 
-**When choosing where to spend time**, reserve room for the decision. Before listing next steps, apply the cheapest known exclusion to each candidate with its proposed inputs. Report settled cases with the findings. Recommend only tests with an unknown outcome.
+**When choosing where to spend time**, reserve room to check each proposed test, including replacements. Apply the cheapest known exclusion to the exact inputs. For feasibility, also try a simple witness before recommending a search. For example, vary the start of a constant-step sequence and check the first attainable value as well as the pattern. Report settled cases with the findings. Recommend only tests with an unknown outcome.
 
 For each surviving route, give a concrete input, the first check and what it would decide. Compare two viable routes on the same time budget when available. Explain the choice and what observation would change it. If only one survives, give that one. If none survives, state the remaining gap.
 
