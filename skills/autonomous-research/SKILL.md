@@ -33,7 +33,7 @@ For each surviving route, give a concrete input, the first check and what it wou
 
 Before recommending another test on the pilot, substitute the results already known. If a total and one component determine the remainder, show the subtraction now. Choose a new input or a separately testable constraint whose outcome is still unknown. Limit each prediction to what the check can establish. For example, a nonnegative second variation leaves flat directions unresolved.
 
-**For a targeted paper check**, use the cited page, section or label on the first read. Check the locator against the text since printed page numbers can differ. For a short page range, set `url` to the PDF and adjust `first` and `last` in this example.
+**For a targeted paper check**, filter the first extraction in the same command. Print the source identity, PDF page numbers and relevant passages with context. Use the cited page, section or label and check it against the text since printed page numbers can differ. For a short page range, set `url` to the PDF and adjust `first` and `last` in this example.
 
 ```sh
 curl -fsS "$url" | pdftotext -layout - - | awk -v first=4 -v last=5 '
@@ -41,6 +41,8 @@ curl -fsS "$url" | pdftotext -layout - - | awk -v first=4 -v last=5 '
   NR==1 && first>1 { print substr($0,1,750) }
   NR>=first && NR<=last { print "PDF page", NR; print $0 }'
 ```
+
+Before proposing an extension from an older preprint, compare the cited revision with the current one within budget. For arXiv, use the versioned PDF and `https://arxiv.org/pdf/ID` without a version. Extract each version stamp and search by the mathematical claim as well as the old label. Cite the version you observed. Flag any unverified revision or missing passage.
 
 Keep the title, authors, identifier and cited passage with its assumptions. For a table include the headers, relevant rows and notes. Limit broader keyword matches separately so early hits cannot crowd out the cited evidence. Widen incomplete excerpts or flag missing evidence.
 
