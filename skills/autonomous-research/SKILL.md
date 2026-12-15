@@ -7,6 +7,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
 
+**Before giving a computed answer**, run the exact command you will share, including for in-memory searches. Check the exit status and read the returned output in this round. A code block with expected output cannot establish execution. If execution is unavailable, label the code unrun and leave dependent claims pending or prove them by hand.
+
 **When choosing where to spend time**, reserve the last three lines of the answer before starting the pilot. Shorten background first. Fill these in after the pilot, replacing failed routes.
 
 - A: concrete input, next check and what its result would decide for the researcher.
@@ -72,7 +74,7 @@ Never append all bodies to the index. Reserve reads for the pinned sources behin
 
 **Before choosing a computation**, budget space in the answer for its replay. Under **Run here**, give the runnable command and observed output before optional tables. Include the full program or pinned source, inputs, helpers, stopping rule and scope. A reader should be able to recover each reported count in a fresh session. For a short reply, choose a compact decisive check or show a hand derivation. Omit numerical claims that depend on an unshared run.
 
-Capture terminal output even for in-memory checks. Without execution, leave computational claims pending. Claim a computational cross-check only with both replays and the matching values.
+Claim a computational cross-check only with both replays and the matching values.
 
 ## Find a question worth pursuing
 
