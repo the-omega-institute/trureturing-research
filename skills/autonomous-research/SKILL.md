@@ -25,6 +25,8 @@ When a search stops at the first success, compare costs on the same inputs with 
 
 **When choosing where to spend time**, reserve room to check each proposed test, including replacements. Apply the cheapest known exclusion to the exact inputs. For feasibility, also try a simple witness before recommending a search. For example, vary the start of a constant-step sequence and check the first attainable value as well as the pattern. Report settled cases with the findings. Recommend only tests with an unknown outcome.
 
+When a counterexample rules out an integer bound, try the next feasible bound within budget. For a move limit, work backwards from the goal and try to decompose an arbitrary input into allowed steps. Check the parameter limits and boundary cases. Distinguish a repair of one example from a uniform construction before proposing more work.
+
 For each surviving route, give a concrete input, the first check and what it would decide. Compare two viable routes on the same time budget when available. Explain the choice and what observation would change it. If only one survives, give that one. If none survives, state the remaining gap.
 
 Before recommending another test on the pilot, substitute the results already known. If a total and one component determine the remainder, show the subtraction now. Choose a new input or a separately testable constraint whose outcome is still unknown. Limit each prediction to what the check can establish. For example, a nonnegative second variation leaves flat directions unresolved.
