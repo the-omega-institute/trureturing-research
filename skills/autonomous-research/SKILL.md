@@ -34,6 +34,7 @@ Keep the original target in view. If a conjecture narrows the possible range of 
 - For a question about exceptions or a subgroup, define which cases qualify and what to measure within them. Check coverage before scaling up. If the pilot finds no qualifying cases, report that limit and leave the conditional question open. To use an overall error bound, compare it with the subgroup's share, which may also tend to zero.
 - For a bounded decision, work backward from the budget. Which unresolved cases can still change the answer within it? State what settles the test in either direction and stop once the remaining observations cannot change that decision. Preserve any separately requested enumeration or sampling plan.
 - When runs can stop early, keep the requested population in the primary comparison. Count events up to stopping and report how many runs reached each window. Analyze completers separately unless they are the target. Leave event shares undefined when no events occur.
+- To test whether a decision rule explains a delay or failure, keep the same history up to a disputed choice. Try one feasible alternative there and resume the rule. Derive or replay the immediate effect before proposing more data. State which constraint changed and how far the comparison holds.
 
 ## Test and revise
 
