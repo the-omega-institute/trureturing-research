@@ -7,6 +7,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
 
+**Before proposing a classification**, check that the original constraints can hold together. For a process, test every required endpoint first, including strict inequalities. If each choice must work from the same starting state, combine the necessary conditions across choices. Give the verdict for the original question first. Label a local or relaxed version separately and say which requirement changed.
+
 **Before giving a computed answer**, run the exact command you will share, including for in-memory searches. Check the exit status and read the returned output in this round. A code block with expected output cannot establish execution. If execution is unavailable, label the code unrun and leave dependent claims pending or prove them by hand.
 
 **Before investing in a new method**, include a comparable baseline in the pilot. If the method bundles several changes, try a sequence of simpler moves on the same inputs, checking each intermediate state. Match search depth or available data where relevant. Report which cases only the new method solves and compare cost separately. If the comparison is infeasible, make it the first follow-up and keep the advantage provisional.
