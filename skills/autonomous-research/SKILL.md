@@ -79,7 +79,9 @@ Before recommending a joint search, price the first surviving case. If each comp
 
 When a proposed task is already solved, give a replacement only if you can state a concrete test that makes progress without solving the full target. Explain what each outcome would change. If all you have is a reformulation, label it and say no independent question emerged.
 
-Even in a short scout reply, show the calculation behind each decisive number. For a hand proof, check that the cases cover the domain and substitute the bounds through the decision threshold. Test the opening claim against cases that pass an early filter but fail a later test. Name the condition each case fails. Keep uncovered cases provisional. Label estimates and credit external values separately.
+In a short scout reply, finish checking a candidate before announcing success. If a check is still in progress, lead with the question and give the verdict after the evidence. If the candidate fails, name the failed condition and say what remains open. Keep any independently established result.
+
+Show the calculation behind each decisive number. For a hand proof, check that the cases cover the domain and substitute the bounds through the decision threshold. Keep uncovered cases provisional. Label estimates and credit external values separately.
 
 When discussing a computation, credit supplied values under **Prior results**. For **Run here**, match each value to the captured output. Give a command that works in a fresh session, with its inputs, stopping test and observed output. Include the complete program or pin its source. Define any session variables and helpers. State what the code checks and which claims need separate evidence. Without a replayable run, leave new counts and dependent conclusions pending.
 
