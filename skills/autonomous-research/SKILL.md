@@ -11,6 +11,8 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 ## Find a question worth pursuing
 
+Keep the original target in view. If a conjecture narrows the possible range of an optimizer or another unknown parameter, test the claim on the full proven range first. Check monotonicity and the least favorable endpoint. State what follows for the actual parameter before reporting a sharper result for a conjectured range.
+
 - Resume a named issue first. Read its original question, latest discussion, prior attempts, linked evidence and related open and closed issues. If only a search excerpt is available, cite what it shows and flag missing context. Recheck the strongest usable result before projecting it to a new regime.
 - When formal evidence matters, reserve reads for the linked proof files at the cited revisions. Match each declaration's hypotheses and conclusion to the step it supports. Identify any remaining argument needed to apply it. Distinguish what the thread reports, what you inspected in source and what a verification run established. If a file is unavailable, attribute the claim to the discussion and leave its precise scope unchecked.
 - Before extending a run, distinguish the cited stopping point, the cases it settles and the budget ceiling. Anchor the proposed range to its starting point and check for overlap. If the original and latest reports give different starts, compare both. Base the next unfinished case on confirmed coverage. If uncertain, give a conditional start and the lookup needed to settle it.
