@@ -19,7 +19,16 @@ For each surviving route, give a concrete input, the first check and what it wou
 
 Before recommending another test on the pilot, substitute the results already known. If a total and one component determine the remainder, show the subtraction now. Choose a new input or a separately testable constraint whose outcome is still unknown. Limit each prediction to what the check can establish. For example, a nonnegative second variation leaves flat directions unresolved.
 
-**For a targeted paper check**, use the cited page, section or label on the first read. Pipe `pdftotext -layout - -` into a filter in the same command. Split on form feeds to number PDF pages. Check the locator against the text since printed page numbers can differ. Keep the title, authors, identifier and cited passage with its assumptions. For a table include the headers, relevant rows and notes. Limit broader keyword matches separately so early hits cannot crowd out the cited evidence. Widen incomplete excerpts or flag missing evidence.
+**For a targeted paper check**, use the cited page, section or label on the first read. Check the locator against the text since printed page numbers can differ. For a short page range, set `url` to the PDF and adjust `first` and `last` in this example.
+
+```sh
+curl -fsS "$url" | pdftotext -layout - - | awk -v first=4 -v last=5 '
+  BEGIN { RS="\f" }
+  NR==1 && first>1 { print substr($0,1,750) }
+  NR>=first && NR<=last { print "PDF page", NR; print $0 }'
+```
+
+Keep the title, authors, identifier and cited passage with its assumptions. For a table include the headers, relevant rows and notes. Limit broader keyword matches separately so early hits cannot crowd out the cited evidence. Widen incomplete excerpts or flag missing evidence.
 
 **For a pinned Stack Exchange revision**, use the public API first. For MathOverflow, fetch `https://api.stackexchange.com/2.3/posts/{id}/revisions?site=mathoverflow&filter=withbody` with `curl --compressed`. Match `post_id` and `revision_number` in `items` and check the body. Follow `has_more` within budget. If the cited text is missing, flag the gap and keep any current version separate.
 
