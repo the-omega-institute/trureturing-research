@@ -54,7 +54,11 @@ Obtain independent review before promoting a result. Give the reviewer the claim
 
 Use [this repository's Issues](https://github.com/the-omega-institute/trureturing-research/issues). A draft or scout request alone never authorizes a write. With authorization, check public scope and search both open and closed issues again by source ID, synonyms and equivalent statements. Reuse the matching discussion and credit existing resolutions. Coordinate with active participants and avoid duplicate claims.
 
-For a new independently useful question, give a precise title, the missing step, significance, source links, alternatives and the pilot with limits. Include checkboxes for checkable acceptance criteria and the observation that would change the next step. Use English for public mathematics. For an existing issue add material changes only, including useful negative results. Keep the original question open while only a subcase is solved. Do not turn partial results into downstream requests.
+For a new independently useful question, give a precise title, the missing step, significance, source links, alternatives and the pilot with limits. State which observation would change the next step. Use English for public mathematics.
+
+In issue drafts, give each required outcome its own acceptance checkbox. Put alternative ways to settle the same question in one checkbox (prove the claim or give a verified counterexample). Describe optional experiments separately. Check that a complete solution by either route can satisfy the whole checklist.
+
+For an existing issue add material changes only, including useful negative results. Keep the original question open while only a subcase is solved. Do not turn partial results into downstream requests.
 
 Read back the destination, URL, state and body. After an uncertain write reconcile against the live thread before retrying. With missing permissions, incomplete duplicate checks or unavailable review, return the draft and the precise gap. Report the strongest verified result, failures and next test in the user's language.
 
