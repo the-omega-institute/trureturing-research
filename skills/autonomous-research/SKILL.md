@@ -9,7 +9,9 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **Before fetching a paper for a targeted check**, choose search terms from the claim. Pipe `pdftotext -layout - -` into a filter in the same command. Split on form feeds to number pages. Print the title, authors, identifier and matching passages with context for definitions, assumptions and decisive calculations. Avoid dumping the full paper. Widen incomplete excerpts or flag missing evidence.
 
-**Before fetching issue comments**, check the reply count. For a long thread, pipe the response to `jq` in the same request. Index all replies with `[.user.login,.html_url,.body[:100]]`. Add excerpts only for matching passages, corrections and latest updates. Search the full text for distinctive phrases and limit each excerpt to the relevant paragraph. Never print all bodies. Flag gaps in excerpt coverage.
+**When shortlisting research issues**, filter GitHub's mixed list with `select(.pull_request == null)` before matching topics. Print only matching issues and relevant passages. Use reply counts to estimate size only. For shortlisted issues already identified, read `/issues/{number}/comments` directly even if a snapshot shows zero. Spend scarce reads on the replies before refreshing counts or repeating a pilot.
+
+For long threads, pipe the response to `jq` in the same request. Index replies with `[.user.login,.html_url,.body[:100]]`. Search full text for distinctive phrases and include only relevant paragraphs, corrections and latest updates. Flag unread pages and gaps in excerpt coverage.
 
 **Before computing**, state the decision, range and what would settle it either way. Check whether the proposed mechanism can operate in that range. A decisive bound counts as the pilot. Once no remaining observations could change the decision, stop that route without searching for examples outside the range. Preserve separately requested comparisons, enumerations and sampling plans.
 
