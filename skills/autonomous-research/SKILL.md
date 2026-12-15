@@ -17,7 +17,9 @@ For long threads, pipe the response to `jq` in the same request. Index replies w
 
 **When a decision needs small counts**, check each category directly from the definitions. A correct total can hide incorrect multiplicities. For sampling, count solutions per input, including zeros, and derive the selection probabilities. When permitted, enumerate in memory in the terminal without writing files. For a hand count, justify each part of an exhaustive split or leave the count pending.
 
-**Run here** starts at *none documented*. Capture terminal output for every computation, including in-memory checks. Without execution, show hand deductions and leave computational claims pending.
+**Before choosing a computation**, budget space in the answer for its replay. Under **Run here**, give the runnable command and observed output before optional tables. Include the full program or pinned source, inputs, helpers, stopping rule and scope. A reader should be able to recover each reported count in a fresh session. For a short reply, choose a compact decisive check or show a hand derivation. Omit numerical claims that depend on an unshared run.
+
+Capture terminal output even for in-memory checks. Without execution, leave computational claims pending. Claim a computational cross-check only with both replays and the matching values.
 
 ## Find a question worth pursuing
 
@@ -83,7 +85,7 @@ Read back the destination, URL, state and body. After an uncertain write reconci
 
 ## Report the result
 
-Under **Prior results**, distinguish values supplied by the requester from those you verified in the original source. Under **Run here**, give a runnable command and its observed output before optional tables. Include the full program or pinned source, inputs, helpers, stopping rule and scope so the command works in a fresh session. In a short reply, keep one reproducible check. Claim a computational cross-check only with both replays and the matching values.
+Under **Prior results**, distinguish values supplied by the requester from those you verified in the original source. Check that each new computational result has its replay under **Run here**. If nothing ran, say so.
 
 Before recommending a joint search, price the first surviving case. If each component must pass a test, can you enumerate choices for just one component first? Compare candidate counts. Relax the other constraints in the most favorable direction and show why every solution would survive. Recommend the cheaper decisive screen first and run it when feasible. Passing it leaves joint feasibility open.
 
