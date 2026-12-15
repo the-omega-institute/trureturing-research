@@ -25,7 +25,9 @@ Before recommending another test on the pilot, substitute the results already kn
 
 **For a follow-up to an accepted Lean4Human result**, use the problem detail's `acceptedSolution.pullRequestNumber` to read `repos/OWNER/REPO/issues/NUMBER/comments` next, even after merge. Later replies can settle an extension outside the accepted theorem. Check the argument, credit the author and link the reply. Distinguish it from what was verified at `mergeSha`. Flag missing discussion coverage before recommending new work.
 
-**For work in progress**, check the original topic's issues and PRs together. Prefer an available `gh api` for public GitHub reads. Filter the first page in the same command and check pagination.
+**To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and the filtered replies below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
+
+**For work in progress in a source topic repository**, check its issues and PRs together. Prefer an available `gh api` for public GitHub reads. Filter the first page in the same command and check pagination.
 
 ```sh
 gh api -i 'repos/OWNER/REPO/issues?state=all&per_page=100' --jq '.[] |
