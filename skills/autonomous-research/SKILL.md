@@ -27,7 +27,7 @@ Check for extraction errors even on exit zero. Quote a few readable words with t
 
 When a search stops at the first success, compare costs on the same inputs with the same stopping rule. Count a common unit of work. If the candidate order is arbitrary, rerun with another order, such as reversing each list. Report any ranking change. Keep the cost comparison provisional if untested.
 
-**When choosing where to spend time**, reserve room to check each proposed test, including replacements. Apply the cheapest known exclusion to the exact inputs. For feasibility, also try a simple witness before recommending a search. For example, vary the start of a constant-step sequence and check the first attainable value as well as the pattern. Report settled cases with the findings. Recommend only tests with an unknown outcome.
+**Before recommending a search**, try a simple witness and the cheapest known exclusion on the actual inputs, even when auditing a pilot. Specify choices at ties and check the worst allowed combination against the constraints. For a constant-step sequence, vary the start and check the first attainable value. Report settled cases and test replacements before recommending them.
 
 When a counterexample rules out an integer bound, try the next feasible bound within budget. For a move limit, work backwards from the goal and try to decompose an arbitrary input into allowed steps. Check the parameter limits and boundary cases. Distinguish a repair of one example from a uniform construction before proposing more work.
 
