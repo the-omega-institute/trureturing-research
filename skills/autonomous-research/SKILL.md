@@ -11,7 +11,16 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **When shortlisting research issues**, filter GitHub's mixed list with `select(.pull_request == null)` before matching topics. Print only matching issues and relevant passages. Use reply counts to estimate size only. For shortlisted issues already identified, read `/issues/{number}/comments` directly even if a snapshot shows zero. Spend scarce reads on the replies before refreshing counts or repeating a pilot.
 
-For long threads, pipe the response to `jq` in the same request. Index replies with `[.user.login,.html_url,.body[:100]]`. Search full text for distinctive phrases and include only relevant paragraphs, corrections and latest updates. Flag unread pages and gaps in excerpt coverage.
+For long threads, pipe the comments response through this filter. Replace the pattern with specific filenames, theorem names, links or distinctive phrases. Keep common words and recurring numbers out of the pattern.
+
+```sh
+jq -r --arg re 'exact_name|distinctive phrase' '
+  .[] | ([.id,.user.login,.body[:72]] | @tsv),
+  (.body | scan("https://github[.]com/[^/ ]+/[^/ ]+/blob/[0-9a-f]{40}/[^) >\\s]+")),
+  (.html_url as $url | .body | split("\n\n")[] | select(test($re;"i")) | [$url,.] | @tsv)'
+```
+
+Never append all bodies to the index. Reserve reads for the pinned sources behind each distinct claim in the question. Follow up by comment ID for missing context, corrections and latest updates. Check assumptions before relying on excerpts. Flag unread pages and gaps in coverage.
 
 **Before computing**, state the decision, range and what would settle it either way. Check whether the proposed mechanism can operate in that range. A decisive bound counts as the pilot. Once no remaining observations could change the decision, stop that route without searching for examples outside the range. Preserve separately requested comparisons, enumerations and sampling plans.
 
