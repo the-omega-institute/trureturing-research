@@ -46,6 +46,15 @@ Keep the title, authors, identifier and cited passage with its assumptions. For 
 
 **For a pinned Stack Exchange revision**, use the public API first. For MathOverflow, fetch `https://api.stackexchange.com/2.3/posts/{id}/revisions?site=mathoverflow&filter=withbody` with `curl --compressed`. Match `post_id` and `revision_number` in `items` and check the body. Follow `has_more` within budget. If the cited text is missing, flag the gap and keep any current version separate.
 
+**For recent Lean4Human discussions**, start discovery with public issues and PRs ordered by update time. The proved list omits discussion on unproved topics. For example, sample threads with replies.
+
+```sh
+gh api -X GET search/issues -f q='org:lean4human is:public comments:>0' -f sort=updated -f order=desc -F per_page=12 --jq '
+  {total_count,incomplete_results}, (.items[] | [.updated_at,.html_url,.comments,.title[:66]] | @tsv)'
+```
+
+Check the selected topic's opening and replies before proposing work. Compare comment timestamps if recency matters. Edits can also update a thread. State the sample limits and credit the latest relevant result.
+
 **For a follow-up to an accepted Lean4Human result**, use the problem detail's `acceptedSolution.pullRequestNumber` to read `repos/OWNER/REPO/issues/NUMBER/comments` next, even after merge. Later replies can settle an extension outside the accepted theorem. Check the argument, credit the author and link the reply. Distinguish it from what was verified at `mergeSha`. Flag missing discussion coverage before recommending new work.
 
 **To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
