@@ -7,6 +7,14 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
 
+**Scanned sources.** Before spending a limited read, choose a route that returns evidence you can inspect. In a text terminal, run this command directly with the PDF URL and page number. Return plain OCR text. Do not send encoded images to the terminal.
+
+```sh
+curl -fsS "$url" | pdftoppm -f "$page" -l "$page" -singlefile -scale-to 2000 -png | tesseract stdin stdout
+```
+
+Check for extraction errors even on exit zero. Quote a few readable words with their page number. Report OCR and visual inspection separately. Verify unclear symbols and apparently absent conditions in a page viewer or leave them open. Keep each qualification with the sentence it modifies.
+
 **Before proposing a classification**, check that the original constraints can hold together. For a process, test every required endpoint first, including strict inequalities. If each choice must work from the same starting state, combine the necessary conditions across choices. Give the verdict for the original question first. Label a local or relaxed version separately and say which requirement changed.
 
 **Before giving a computed answer**, run the exact command you will share, including for in-memory searches. Check the exit status and read the returned output in this round. A code block with expected output cannot establish execution. If execution is unavailable, label the code unrun and leave dependent claims pending or prove them by hand.
