@@ -30,28 +30,28 @@ gh api -i 'repos/OWNER/REPO/issues?state=all&per_page=100' --jq '.[] |
 
 For a matching open PR, reserve two reads before broader searches. Get `pulls/{number}` for the description, draft flag and `head.sha`, then inspect the relevant source at that SHA. A draft description can lag the code. Cite the revision and separate the author's plan, implementation seen, checks and formal acceptance. If source is unavailable, leave implementation status open.
 
-**When shortlisting research issues**, filter the first GitHub response in the same command. For a broad scout, index titles and search full bodies for source IDs and distinctive terms from all candidate families in one pass. Print only the index and short matching passages. Avoid dumping entire bodies or fetching the same page again to shorten it.
+**For duplicate checks here**, start with this issue-only index across both states. Replace just the search pattern with source IDs and distinctive phrases from all proposals. Keep the excerpt limit even for matches. Reserve a read for each candidate's replies.
 
 ```sh
+gh api -X GET search/issues -f q='repo:the-omega-institute/trureturing-research is:issue' -F per_page=100 |
 jq -r --arg re 'source_id|distinctive phrase' '
-  .[] | select(.pull_request == null) |
-  ([.number,.state,.comments,.title] | @tsv),
-  ((.body // "") | match($re;"ig") as $m |
-   .[([0,$m.offset-80]|max):($m.offset+$m.length+80)] | @json)'
+  {total_count,incomplete_results,returned:(.items|length)},
+  (.items[] | ([.number,.state,.comments,.title] | @tsv),
+   ((.body // "") | match($re;"i") as $m |
+    .[([0,$m.offset-80]|max):($m.offset+$m.length+80)] | @json))'
 ```
 
-Check pagination before ruling out duplicates. For shortlisted issues, read `/issues/{number}/comments` directly even if a snapshot shows zero. Use counts only to estimate size. Check matches in context and read replies before repeating a pilot.
+Compare distinct issue numbers with `total_count` across pages. Search can lag. For incomplete results or before opening an issue, check live `issues?state=all&per_page=100` pages, filtering out PRs and printing the same compact index. Report coverage gaps.
 
-For the latest update on an oldest-first thread, print a short index and only the newest matching reply per page. Capture GitHub's `Link` header (curl 7.84+), follow `rel="last"` directly when available, then work backward if needed. Reserve a read for the pinned source.
+**For each shortlisted thread**, filter the first comments read even if the snapshot shows few or zero replies. To check the latest evidence, print a short index and only the newest reply per page. For a specific topic, select matching replies before taking the last. Follow `rel="last"` directly when available, then work backward as needed. Read relevant replies in context before repeating a pilot.
 
 ```sh
-curl -qfsS -w '%{stderr}%header{link}\n' "$comments_url" |
-jq -r --arg re 'specific phrase' '
+gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
   (.[] | [.id,.user.login,.body[:72]] | @tsv),
-  (last(.[] | select(.body | test($re;"i"))) | select(. != null) | .html_url,.body)'
+  (.[-1] | select(. != null) | .html_url,.body)'
 ```
 
-For broader checks on long threads, filter each page by specific filenames, theorem names, links or distinctive phrases. Keep common words and recurring numbers out of the pattern.
+Report which replies you read in full separately from those indexed by excerpt. For broader checks on long threads, filter each page by specific filenames, theorem names, links or distinctive phrases. Keep common words and recurring numbers out of the pattern.
 
 ```sh
 jq -r --arg re 'exact_name|distinctive phrase' '
