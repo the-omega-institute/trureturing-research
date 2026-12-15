@@ -7,6 +7,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
 
+**When a sharp bound comes from averaging**, check which mixtures can attain it before proposing perturbations. For independent draws, try changing just one component of a repeated extremal choice. A strict case with positive probability forces strictness if every case satisfies the bound. Distinguish an attaining example from a classification of all optimizers.
+
 **Scanned sources.** Before spending a limited read, choose a route that returns evidence you can inspect. In a text terminal, run this command directly with the PDF URL and page number. Return plain OCR text. Do not send encoded images to the terminal.
 
 ```sh
