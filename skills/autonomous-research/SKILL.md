@@ -11,7 +11,16 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **When shortlisting research issues**, filter GitHub's mixed list with `select(.pull_request == null)` before matching topics. Print only matching issues and relevant passages. Use reply counts to estimate size only. For shortlisted issues already identified, read `/issues/{number}/comments` directly even if a snapshot shows zero. Spend scarce reads on the replies before refreshing counts or repeating a pilot.
 
-For long threads, pipe the comments response through this filter. Replace the pattern with specific filenames, theorem names, links or distinctive phrases. Keep common words and recurring numbers out of the pattern.
+For the latest update on an oldest-first thread, print a short index and only the newest matching reply per page. Capture GitHub's `Link` header (curl 7.84+), follow `rel="last"` directly when available, then work backward if needed. Reserve a read for the pinned source.
+
+```sh
+curl -qfsS -w '%{stderr}%header{link}\n' "$comments_url" |
+jq -r --arg re 'specific phrase' '
+  (.[] | [.id,.user.login,.body[:72]] | @tsv),
+  (last(.[] | select(.body | test($re;"i"))) | select(. != null) | .html_url,.body)'
+```
+
+For broader checks on long threads, filter each page by specific filenames, theorem names, links or distinctive phrases. Keep common words and recurring numbers out of the pattern.
 
 ```sh
 jq -r --arg re 'exact_name|distinctive phrase' '
