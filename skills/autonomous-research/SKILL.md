@@ -19,6 +19,15 @@ Limit each prediction to what the check can establish. For example, a nonnegativ
 
 **For a pinned Stack Exchange revision**, use the public API first. For MathOverflow, fetch `https://api.stackexchange.com/2.3/posts/{id}/revisions?site=mathoverflow&filter=withbody` with `curl --compressed`. Match `post_id` and `revision_number` in `items` and check the body. Follow `has_more` within budget. If the cited text is missing, flag the gap and keep any current version separate.
 
+**For work in progress**, check the original topic's issues and PRs together. Prefer an available `gh api` for public GitHub reads. Filter the first page in the same command and check pagination.
+
+```sh
+gh api -i 'repos/OWNER/REPO/issues?state=all&per_page=100' --jq '.[] |
+  [(.pull_request != null),.state,.user.login,.html_url,.comments,.title] | @tsv'
+```
+
+For a matching open PR, reserve two reads before broader searches. Get `pulls/{number}` for the description, draft flag and `head.sha`, then inspect the relevant source at that SHA. A draft description can lag the code. Cite the revision and separate the author's plan, implementation seen, checks and formal acceptance. If source is unavailable, leave implementation status open.
+
 **When shortlisting research issues**, filter the first GitHub response in the same command. For a broad scout, index titles and search full bodies for source IDs and distinctive terms from all candidate families in one pass. Print only the index and short matching passages. Avoid dumping entire bodies or fetching the same page again to shorten it.
 
 ```sh
@@ -71,7 +80,7 @@ Keep the original target in view. If a conjecture narrows the possible range of 
 - For Lean4Human lists, keep `nextBefore` and `.problems[] | {problemId,title,status}` on the first read. Use the returned `problemId` for each shortlisted detail request. Save title searches for related work. For a supplied ID, read `GET /api/v1/problems/{problemId}` first.
 - When assessing what a proposal adds to a cited work, reserve a read for the original passage and nearby remarks before broader searches. Distinguish what the authors state, prove or exclude from what you derive. If unavailable, attribute the description to the source you actually read.
 - Search related work across sources, including `GET /api/v1/problems?status=all&q=<encoded term>&limit=50`. For a variant, search the quantity or property shared by both statements first. If only the seed appears, try the variant's name or problem number. The default list misses proofs and disproofs. Flag skipped or failed searches and inconclusive title matches.
-- For a follow-up, check the original topic's issues and PRs (`GET /repos/{owner}/{repo}/issues?state=all&per_page=100`). For Lean4Human use `acceptedSolution` to identify the accepted PR and inspect its source at `mergeSha`. Match other proof or disproof receipts by PR number and cite their `proofSha` as submitted versions. A receipt alone does not establish acceptance. Credit each contribution, including reviews and replies. Compare what each argument proves before any weakening to meet the target.
+- For a follow-up, check for work in progress as above. For Lean4Human use `acceptedSolution` to identify the accepted PR and inspect its source at `mergeSha`. Match other proof or disproof receipts by PR number and cite their `proofSha` as submitted versions. A receipt alone does not establish acceptance. Credit each contribution, including reviews and replies. Compare what each argument proves before any weakening to meet the target.
 - On an unproved Lean4Human topic, read the public admission audit at `target.baselineSha` (`lean/preparation/{target.id}/audit.json`). In one request inspect the clauses, boundary cases and source coverage by field. Keyword filters can miss arguments in another language. Check whether the review settles the proposed step. Flag unavailable evidence.
 - Before recommending a classification after a counterexample, look for a positive theorem with exceptions. Compare the formulas and domains, subtract all covered cases and check the remaining inputs directly when feasible. If the lookup is incomplete, make it the first test before scaling a search.
 - Under a request cap, number each URL before fetching it, including failed attempts, retries and each URL in a batch. Check the remaining count before each call. Search this repository early. Reserve a read for the leading issue's replies and check the proposed pilot against exclusions there. At the cap, name any missing checks. Read outstanding replies first on resumption and keep the pilot conditional.
