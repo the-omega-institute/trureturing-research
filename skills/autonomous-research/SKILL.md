@@ -62,6 +62,8 @@ jq -r --arg re 'exact_name|distinctive phrase' '
 
 Never append all bodies to the index. Reserve reads for the pinned sources behind each distinct claim in the question. Follow up by comment ID for missing context, corrections and latest updates. Check assumptions before relying on excerpts. Flag unread pages and gaps in coverage.
 
+**When testing a repair**, state the revised claim before searching. If it allows the original method or a fallback, a counterexample must defeat both on the same input. After the motivating example, try a different input where the original method fails and check the fallback there. If none is available, say the fallback lacks a second test on that class. Keep failures of the fallback alone separate.
+
 **Before computing**, state the decision, range and what would settle it either way. Check whether the proposed mechanism can operate in that range. A decisive bound counts as the pilot. Once no remaining observations could change the decision, stop that route without searching for examples outside the range. Preserve separately requested comparisons, enumerations and sampling plans.
 
 **When a decision needs small counts**, check each category directly from the definitions. A correct total can hide incorrect multiplicities. For sampling, count solutions per input, including zeros, and derive the selection probabilities. When permitted, enumerate in memory in the terminal without writing files. For a hand count, justify each part of an exhaustive split or leave the count pending.
