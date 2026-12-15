@@ -34,7 +34,7 @@ Record enough to reproduce the result, including versions, ranges, initial condi
 
 Apply the relevant checks before eliminating a case.
 
-- Before estimating uncertainty, check whether distinct records force the same outcome through a shared input or symmetry. Preserve their weights in the target statistic, but model the shared outcome once per group. State any independence assumption between groups and check how it affects the decision.
+- Before choosing controls or estimating uncertainty, trace two records through the calculation. A shared input or symmetry can force identical or mutually exclusive outcomes. Preserve each record's weight and evaluate shared inputs once. State which dependencies the comparison should preserve. If independent sampling breaks them, compare against a joint control or limit the claim to the independent reference model.
 - Before using a small example as a numerical check, derive its expected counts independently from the definitions. Show a disjoint case split or enumerate the inputs directly. Matching the grand total can hide compensating errors across categories. If needed, shrink the example until you can verify each count.
 - Name the universe and the counted subset. Test the direction of each bound on its complement. Reconcile totals before transferring a bound to a different set. Check density denominators, fiber sizes, multiplicities, ties and overlaps.
 - Before challenging an estimate, reconstruct which terms survive for each fixed input. Check whether uniqueness applies throughout the sum or only below a cutoff. A weaker bound after dropping a restriction does not invalidate the original estimate.
