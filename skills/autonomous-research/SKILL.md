@@ -31,6 +31,8 @@ When a search stops at the first success, compare costs on the same inputs with 
 
 When a counterexample rules out an integer bound, try the next feasible bound within budget. For a move limit, work backwards from the goal and try to decompose an arbitrary input into allowed steps. Check the parameter limits and boundary cases. Distinguish a repair of one example from a uniform construction before proposing more work.
 
+**When two methods tie**, test each direction of disagreement separately before scaling up. Try a small input on which one succeeds and every option for the other fails. If the example needs relaxed assumptions, identify what remains open under the original rules. Give a witness, an exclusion or an unresolved verdict for each direction.
+
 For each surviving route, give a concrete input, the first check and what it would decide. Compare two viable routes on the same time budget when available. Explain the choice and what observation would change it. If only one survives, give that one. If none survives, state the remaining gap.
 
 Before recommending another test on the pilot, substitute the results already known. If a total and one component determine the remainder, show the subtraction now. Choose a new input or a separately testable constraint whose outcome is still unknown. Limit each prediction to what the check can establish. For example, a nonnegative second variation leaves flat directions unresolved.
