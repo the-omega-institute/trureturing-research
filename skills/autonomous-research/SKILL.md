@@ -45,6 +45,8 @@ Compare distinct IDs across pages with the issue count. Check for truncated outp
 
 ## Compare approaches
 
+**When single changes fail**, try the smallest combined change before recommending a wider search. Choose a case where the changes interact. Show the interaction and compare the result with the separate changes. Say which combinations remain untested.
+
 **For a proposed threshold, put the verdict last.** Open with the question, without a yes/no or a claimed range. Show the decisive inequality at the endpoint. When comparing two solutions, check that any object transferred between them stays fixed. Uniqueness within each solution allows different choices. End with the proved range, counterexamples and remaining gaps. Claim sharpness only after settling adjacent cases.
 
 **When a sharp bound comes from averaging**, check which mixtures can attain it before proposing perturbations. For independent draws, try changing just one component of a repeated extremal choice. A strict case with positive probability forces strictness if every case satisfies the bound. Distinguish an attaining example from a classification of all optimizers.
