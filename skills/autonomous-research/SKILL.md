@@ -94,7 +94,7 @@ Match the target ID and paths to the problem record. Check the imported declarat
 
 **To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
 
-**Index replies on the first read** even with zero reported comments. Run this bounded `--jq` on the comments GET. Put numeric IDs from the question in `$ids` on every page. Replace "." with distinctive phrases from the target. Keep the last two opening matches. For each selected ID, the index shows which replies cite it and the first two and last two get excerpts. Check any intervening references for corrections before relying on the claim. Flag unread evidence.
+**Index replies on the first read** even with zero reported comments. Run this bounded `--jq` on the comments GET. Only put known GitHub comment IDs in `$ids` on every page. Use distinctive phrases or mathematical values in place of ".". Keep the last two opening matches. For each selected ID, the index shows which replies cite it and the first two and last two get excerpts. Check intervening references for corrections. Flag unread evidence.
 
 ```sh
 gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
@@ -124,7 +124,9 @@ When a reply links a PR for a reproduction, read the linked body or comment firs
 
 For a matching open PR, reserve two reads before broader searches. Get `pulls/{number}` for the description, draft flag and `head.sha`, then inspect the relevant source at that SHA. A draft description can lag the code. Cite the revision and separate the author's plan, implementation seen, checks and formal acceptance. If source is unavailable, leave implementation status open.
 
-**For duplicate checks here**, start with this issue-only index across both states. Replace just the search pattern with source IDs and distinctive phrases from all proposals. Keep the excerpt limit even for matches. Reserve a read for each candidate's replies.
+**For one proposal with distinctive public clues**, first append `in:title,body,comments TERMS` to the `is:issue` query below. Use a stable phrase, identifier or pair of input values without thousands separators. Leave proposed outcomes and new cutoffs out of the query. Check them against the actual replies even if the opening has no match. Cite decisive evidence. Broaden the search on a miss or partial match.
+
+**For batches, broader checks and before opening an issue**, use this full index across both states. Replace the regex with source IDs and distinctive phrases from all proposals. Keep excerpts bounded and reserve a read for each candidate's replies.
 
 ```sh
 gh api -X GET search/issues -f q='repo:the-omega-institute/trureturing-research is:issue' -F per_page=100 |
