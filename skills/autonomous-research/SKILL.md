@@ -168,7 +168,9 @@ Read back the destination, URL, state and body. After an uncertain write reconci
 
 ## Report the result
 
-Under **Prior results**, distinguish values supplied by the requester from those you verified in the original source. Check that each new computational result has its replay under **Run here**. If nothing ran, say so.
+Under **Prior results**, distinguish supplied statements from what you verified in the original source. Credit a baseline and a proposed change separately. When working offline, describe the methods as supplied for comparison unless the prompt explicitly attributes each one. A nearby issue link alone cannot establish who proposed a variant.
+
+Check that each new computational result has its replay under **Run here**. If nothing ran, say so.
 
 Before recommending a joint search, price the first surviving case. If each component must pass a test, can you enumerate choices for just one component first? Compare candidate counts. Relax the other constraints in the most favorable direction and show why every solution would survive. Recommend the cheaper decisive screen first and run it when feasible. Passing it leaves joint feasibility open.
 
