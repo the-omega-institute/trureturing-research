@@ -26,12 +26,12 @@ Read only the relevant guide before each kind of lookup.
 
 **To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
 
-**Index replies on the first read** even with zero reported comments. Run this bounded `--jq` on the comments GET. Only put known GitHub comment IDs in `$ids` on every page. Use distinctive phrases or mathematical values in place of ".". Keep the last two opening matches. For each selected ID, the index shows which replies cite it and the first two and last two get excerpts. Check intervening references for corrections. Flag unread evidence.
+**Index replies on the first read** even with zero reported comments. Run this bounded `--jq` on the comments GET. Only put known GitHub comment IDs in `$ids` on every page. Use distinctive phrases or mathematical values in place of ".". Keep the last reply on each page even if its opening misses the pattern, plus the last two opening matches. For each selected ID, the index shows which replies cite it and the first two and last two get excerpts. Check intervening references for corrections. Flag unread evidence.
 
 ```sh
 gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
   [] as $ids |
-  ($ids + (map(select(.body[:240] | test(".";"i")) | .id) | .[-2:]) | unique) as $keep |
+  ($ids + (.[-1:] | map(.id)) + (map(select(.body[:240] | test(".";"i")) | .id) | .[-2:]) | unique) as $keep |
   map(.refs = [.body | scan("#issuecomment-[0-9]+") | ltrimstr("#issuecomment-") |
     tonumber | select(. as $id | $keep | index($id) != null)]) |
   ([length,(map(.id)|unique|length)] | @tsv),
