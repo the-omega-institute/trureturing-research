@@ -15,7 +15,9 @@ curl -fsS "$url" | pdftotext -layout - - | awk -v first=4 -v last=5 '
   NR>=first && NR<=last { print "PDF page", NR; print $0 }'
 ```
 
-**Scanned sources.** Before spending a limited read, choose a route that returns evidence you can inspect. In a text terminal, run this command directly with the PDF URL and page number. Return plain OCR text. Do not send encoded images to the terminal.
+**Ambiguous notation.** PDF extraction can drop bars, accents and signs. Check the proof for a readable equivalent or a direct argument that avoids the symbol. Cite the passage and flag any unresolved notation. For visual confirmation use an image viewer. A terminal printing base64 cannot verify a formula.
+
+**Scanned sources.** In a text terminal, use the PDF URL and page number to return plain OCR text. Never print encoded images.
 
 ```sh
 curl -fsS "$url" | pdftoppm -f "$page" -l "$page" -singlefile -scale-to 2000 -png | tesseract stdin stdout
