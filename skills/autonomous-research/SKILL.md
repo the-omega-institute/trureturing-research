@@ -5,21 +5,43 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
-**When scouting recent papers**, filter the first listing before terminal output. Extract a bounded sample of IDs, titles and short abstract excerpts with an HTML or feed parser. Report the listing date, sample size and skipped coverage. Once you have candidate IDs and phrases, use the compact issue index below across both states. Never print raw listings or full batches of issue bodies. Reserve reads for the original statements, later work and relevant replies.
+Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
+
+**Under a compute limit**, run a small decisive case first in a separate command. Print and check its result before extending the range. Use elapsed time and scaling to decide what fits. Enforce the remaining budget with a deadline and report any unfinished range. For an expensive extension, try a single predicted value against a competing witness before a full scan.
+
+Before the first lookup of each kind, read only the relevant guide in this skill. Skip unused guides.
+
+- For a named issue, start with [Resume a discussion](#resume-a-discussion). Use the same reply checks for source threads.
+- For choosing an issue, checking related work here or preparing a new issue, use [issue search](references/issue-search.md). Check both states and replies before publishing.
+- For recent papers, PDF passages, later literature or Stack Exchange posts, use [literature](references/literature.md).
+- For Lean4Human or another source topic, use [topic discussions and proof sources](references/topics.md). Check replies even after a merge.
+
+## Resume a discussion
+
+**To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
+
+**Index replies on the first read** even with zero reported comments. Run this bounded `--jq` on the comments GET. Only put known GitHub comment IDs in `$ids` on every page. Use distinctive phrases or mathematical values in place of ".". Keep the last two opening matches. For each selected ID, the index shows which replies cite it and the first two and last two get excerpts. Check intervening references for corrections. Flag unread evidence.
+
+```sh
+gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
+  [] as $ids |
+  ($ids + (map(select(.body[:240] | test(".";"i")) | .id) | .[-2:]) | unique) as $keep |
+  map(.refs = [.body | scan("#issuecomment-[0-9]+") | ltrimstr("#issuecomment-") |
+    tonumber | select(. as $id | $keep | index($id) != null)]) |
+  ([length,(map(.id)|unique|length)] | @tsv),
+  (.[] | [.id,.user.login,.body[:48],(.refs | join(","))] | @tsv),
+  ([ $keep[] as $id | map(select(.refs | index($id) != null)) | (.[:2] + .[-2:])[] ] as $links |
+    (map(select(.id as $id | $keep | index($id) != null)) + $links | unique_by(.id))[] |
+    .html_url, (.body | length), .body[:3000])'
+```
+
+Compare distinct IDs across pages with the issue count. Check for truncated output before claiming full index coverage. Follow `rel="last"` for the latest evidence and work backward as needed. Check clipped replies and cited earlier arguments before relying on them. Report any unread evidence separately from index coverage.
+
+## Compare approaches
 
 **For a proposed threshold, put the verdict last.** Open with the question, without a yes/no or a claimed range. Show the decisive inequality at the endpoint. When comparing two solutions, check that any object transferred between them stays fixed. Uniqueness within each solution allows different choices. End with the proved range, counterexamples and remaining gaps. Claim sharpness only after settling adjacent cases.
 
-Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
-
 **When a sharp bound comes from averaging**, check which mixtures can attain it before proposing perturbations. For independent draws, try changing just one component of a repeated extremal choice. A strict case with positive probability forces strictness if every case satisfies the bound. Distinguish an attaining example from a classification of all optimizers.
-
-**Scanned sources.** Before spending a limited read, choose a route that returns evidence you can inspect. In a text terminal, run this command directly with the PDF URL and page number. Return plain OCR text. Do not send encoded images to the terminal.
-
-```sh
-curl -fsS "$url" | pdftoppm -f "$page" -l "$page" -singlefile -scale-to 2000 -png | tesseract stdin stdout
-```
-
-Check for extraction errors even on exit zero. Quote a few readable words with their page number. Report OCR and visual inspection separately. Verify unclear symbols and apparently absent conditions in a page viewer or leave them open. Keep each qualification with the sentence it modifies.
 
 **Before proposing a classification or uniqueness test**, check existence against exclusions in the opening post and earlier replies. Would a solution contain a smaller forbidden object? If so, explain why uniqueness is vacuous there and test a viable parameter or a separate local question. Attribute unchecked exclusions. For a process, test every required endpoint first, including strict inequalities. If each choice must work from the same starting state, combine the necessary conditions across choices. Give the verdict for the original question first. Label a local or relaxed version separately and say which requirement changed.
 
@@ -43,115 +65,6 @@ For each surviving route, give a concrete input, the first check and what it wou
 
 Before recommending another test on the pilot, substitute the results already known. If a total and one component determine the remainder, show the subtraction now. Choose a new input or a separately testable constraint whose outcome is still unknown. Limit each prediction to what the check can establish. For example, a nonnegative second variation leaves flat directions unresolved.
 
-**For a targeted paper check**, filter the first extraction in the same command. Print the source identity, PDF page numbers and relevant passages with context. Use the cited page, section or label and check it against the text since printed page numbers can differ. For a short page range, set `url` to the PDF and adjust `first` and `last` in this example.
-
-```sh
-curl -fsS "$url" | pdftotext -layout - - | awk -v first=4 -v last=5 '
-  BEGIN { RS="\f" }
-  NR==1 && first>1 { print substr($0,1,750) }
-  NR>=first && NR<=last { print "PDF page", NR; print $0 }'
-```
-
-**For later literature**, reserve a cross-repository search and a read of the strongest match before spending a second GET on the starting paper. Search named results and distinctive terms across repositories, including preprints. For example, use `curl -qfsSG https://api.openalex.org/works --data-urlencode "search=$terms" --data-urlencode 'select=title,publication_year,doi' | jq '.results[]'`. Check the source text. For a Zenodo DOI, `https://api.datacite.org/dois/DOI` can supply the abstract and source links in `relatedIdentifiers`. Check omitted hypotheses and side conditions in the theorem or name them as unverified. Separate the author's claim, the statement you read and any proof you checked. Compare the exact parameters. A search miss cannot establish novelty.
-
-Before proposing an extension from an older preprint, compare the cited revision with the current one within the remaining budget. For arXiv, use the versioned PDF and `https://arxiv.org/pdf/ID` without a version. Extract each version stamp and search by the mathematical claim as well as the old label. Cite the version you observed. Flag any unverified revision or missing passage.
-
-Keep the title, authors, identifier and cited passage with its assumptions. For a table include the headers, relevant rows and notes. Limit broader keyword matches separately so early hits cannot crowd out the cited evidence. Widen incomplete excerpts or flag missing evidence.
-
-**Before ruling out a method**, extract the full limiting statement, including displayed hypotheses. Show where the proposed route meets the decisive conditions. Check that the obstruction survives any rounding in the target. If a condition changes, say what the theorem leaves undecided. A gap in its coverage alone cannot establish that a question is open.
-
-**For Stack Exchange sources**, use `curl --compressed` with the public API first. For a current MathOverflow question use `https://api.stackexchange.com/2.3/questions/{id}?site=mathoverflow&filter=withbody`. Check `answer_count` and insert `/answers` after the ID for replies. For a pinned edition use `/posts/{id}/revisions` with the same parameters. Match `post_id` and `revision_number`. Read the body, follow `has_more` within budget and flag missing evidence. Keep current text separate from the cited revision.
-
-**For recent Lean4Human discussions**, start discovery with public issues and PRs ordered by update time. The proved list omits discussion on unproved topics. For example, sample threads with replies.
-
-```sh
-gh api -X GET search/issues -f q='org:lean4human is:public comments:>0' -f sort=updated -f order=desc -F per_page=12 --jq '
-  {total_count,incomplete_results}, (.items[] | [.updated_at,.html_url,.comments,.title[:66]] | @tsv)'
-```
-
-Check the selected topic's opening and replies before proposing work. Compare comment timestamps if recency matters. Edits can also update a thread. State the sample limits and credit the latest relevant result.
-
-**For a follow-up to an accepted Lean4Human result**, use the problem detail's `acceptedSolution.pullRequestNumber` to run the filtered `gh api -i` comments query below next, even after merge. Prefer it for public GitHub reads when available. If using curl, keep headers inline with `-i` and separate them before parsing. Writing to `/dev/stderr` can fail under capture. Later replies can settle an extension outside the accepted theorem. Check the argument, credit the author and link the reply. Distinguish it from what was verified at `mergeSha`. Flag missing discussion coverage before recommending new work.
-
-**Tracing an imported Lean result with one source read left.** A merge diff can omit files. For a public GitHub topic, set `url` to `https://codeload.github.com/OWNER/REPO/tar.gz/MERGE_SHA` at the accepted revision. Filter the archive before printing. With Ruby available, replace `TERM` below with a distinctive declaration pattern. This reads source without unpacking or executing it.
-
-```sh
-curl -qfsS "$url" | ruby -rzlib -rrubygems/package -e '
-Gem::Package::TarReader.new(Zlib::GzipReader.new(STDIN)) do |tar|
-  tar.each do |f|
-    path = f.full_name.split("/", 2).last
-    next unless f.file? && path.match?(%r{\Alean/(proofs|targets)/.*\.lean\z})
-    lines = f.read.lines
-    entry = path.match?(%r{\Alean/(proofs|targets)/[^/]+/(Solution|Target)\.lean\z})
-    last = nil
-    lines.each_with_index do |line, i|
-      last = i + 8 if line.match?(/TERM/i)
-      puts "#{path}:#{i+1}:#{line}" if (entry && i < 80) || (last && i <= last)
-    end
-  end
-end'
-```
-
-Match the target ID and paths to the problem record. Check the imported declaration, definitions and use in the solution before proposing a stronger result. Link the relevant lines at the merge SHA. Flag clipped statements, missing imports and any equivalence established only by hand.
-
-**To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
-
-**Index replies on the first read** even with zero reported comments. Run this bounded `--jq` on the comments GET. Only put known GitHub comment IDs in `$ids` on every page. Use distinctive phrases or mathematical values in place of ".". Keep the last two opening matches. For each selected ID, the index shows which replies cite it and the first two and last two get excerpts. Check intervening references for corrections. Flag unread evidence.
-
-```sh
-gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
-  [] as $ids |
-  ($ids + (map(select(.body[:240] | test(".";"i")) | .id) | .[-2:]) | unique) as $keep |
-  map(.refs = [.body | scan("#issuecomment-[0-9]+") | ltrimstr("#issuecomment-") |
-    tonumber | select(. as $id | $keep | index($id) != null)]) |
-  ([length,(map(.id)|unique|length)] | @tsv),
-  (.[] | [.id,.user.login,.body[:48],(.refs | join(","))] | @tsv),
-  ([ $keep[] as $id | map(select(.refs | index($id) != null)) | (.[:2] + .[-2:])[] ] as $links |
-    (map(select(.id as $id | $keep | index($id) != null)) + $links | unique_by(.id))[] |
-    .html_url, (.body | length), .body[:3000])'
-```
-
-Compare distinct IDs across pages with the issue count. Check for truncated output before claiming full index coverage. Follow `rel="last"` for the latest evidence and work backward as needed. Check clipped replies and cited earlier arguments before relying on them. Report any unread evidence separately from index coverage.
-
-**For a Lean4Human scout**, read problem detail once with `jq '{problemId,status,statement,target,repository,acceptedSolution,references}'`. An unproved topic can have a settled subproblem. Check the returned repository and relevant replies before the admission audit or broader literature. Credit any resolution and separate it from formal acceptance.
-
-**For any source topic repository**, check issues and PRs together, including closed threads. Filter the first page in the same command and check pagination.
-
-```sh
-gh api -i 'repos/OWNER/REPO/issues?state=all&per_page=100' --jq '.[] |
-  [(.pull_request != null),.state,.user.login,.html_url,.comments,.title] | @tsv'
-```
-
-When a reply links a PR for a reproduction, read the linked body or comment first, including collapsed details. The program may be inline even when no source file changed. Distinguish inspecting it from rerunning it.
-
-For a matching open PR, reserve two reads before broader searches. Get `pulls/{number}` for the description, draft flag and `head.sha`, then inspect the relevant source at that SHA. A draft description can lag the code. Cite the revision and separate the author's plan, implementation seen, checks and formal acceptance. If source is unavailable, leave implementation status open.
-
-**For one proposal with distinctive public clues**, first append `in:title,body,comments TERMS` to the `is:issue` query below. Use a stable phrase, identifier or pair of input values without thousands separators. Leave proposed outcomes and new cutoffs out of the query. Check them against the actual replies even if the opening has no match. Cite decisive evidence. Broaden the search on a miss or partial match.
-
-**For batches, broader checks and before opening an issue**, use this full index across both states. Replace the regex with source IDs and distinctive phrases from all proposals. Keep excerpts bounded and reserve a read for each candidate's replies.
-
-```sh
-gh api -X GET search/issues -f q='repo:the-omega-institute/trureturing-research is:issue' -F per_page=100 |
-jq -r --arg re 'source_id|distinctive phrase' '
-  {total_count,incomplete_results,returned:(.items|length)},
-  (.items[] | ([.number,.state,.comments,.title] | @tsv),
-   ((.body // "") | match($re;"i") as $m |
-    .[([0,$m.offset-80]|max):($m.offset+$m.length+80)] | @json))'
-```
-
-Compare distinct issue numbers with `total_count` across pages. Search can lag. For incomplete results or before opening an issue, check live `issues?state=all&per_page=100` pages, filtering out PRs and printing the same compact index. Report coverage gaps.
-
-Report which replies you read in full separately from those indexed by excerpt. For broader checks on long threads, filter each page by specific filenames, theorem names, links or distinctive phrases. Keep common words and recurring numbers out of the pattern.
-
-```sh
-jq -r --arg re 'exact_name|distinctive phrase' '
-  .[] | ([.id,.user.login,.body[:72]] | @tsv),
-  (.body | scan("https://github[.]com/[^/ ]+/[^/ ]+/blob/[0-9a-f]{40}/[^) >\\s]+")),
-  (.html_url as $url | .body | split("\n\n")[] | select(test($re;"i")) | [$url,.] | @tsv)'
-```
-
-Never append all bodies to the index. Reserve reads for the pinned sources behind each distinct claim in the question. Follow up by comment ID for missing context, corrections and latest updates. Check assumptions before relying on excerpts. Flag unread pages and gaps in coverage.
-
 **When testing a repair**, state the revised claim before searching. If it allows the original method or a fallback, a counterexample must defeat both on the same input. After the motivating example, try a different input where the original method fails and check the fallback there. If none is available, say the fallback lacks a second test on that class. Keep failures of the fallback alone separate.
 
 **When extending a range**, give the original endpoints and the exact interval each construction covers. If an estimate fails at an unattainable endpoint, check the new interval for admissible inputs. Show the decisive input and value or prove the interval empty. Distinguish failure of a continuous estimate from failure on the original domain. Check that adjacent intervals meet and include the final required input. Count inclusive intervals from their endpoints. Look for a proved tail in the thread before extending a search. Restrict the verdict to the range proved.
@@ -166,16 +79,6 @@ Claim a computational cross-check only with both replays and the matching values
 
 ## Find a question worth pursuing
 
-**When choosing among open issues here**, fetch one compact index before selecting. Keep headers and filter in the same command.
-
-```sh
-gh api -i 'repos/the-omega-institute/trureturing-research/issues?state=open&sort=updated&per_page=100' --jq '
-  .[] | select(.pull_request == null) |
-  [.number,.comments,.title,.body[:160]] | @tsv'
-```
-
-Check pagination and flag any sampling. Compare two candidates by what a small test can decide. Spend remaining reads on the selected issue and its replies using the named-issue checks. Avoid refetching the index. Keep comparisons based only on snippets provisional.
-
 Keep the original target in view. If a conjecture narrows the possible range of an optimizer or another unknown parameter, test the claim on the full proven range first. Check monotonicity and the least favorable endpoint. State what follows for the actual parameter before reporting a sharper result for a conjectured range.
 
 - Resume a named issue first. Read its question, prior attempts, latest discussion, linked evidence and related open and closed issues. Recheck the strongest usable result before projecting it to a new regime.
@@ -183,11 +86,7 @@ Keep the original target in view. If a conjecture narrows the possible range of 
 - Before extending a run, distinguish the cited stopping point, the cases it settles and the budget ceiling. Anchor the proposed range to its starting point and check for overlap. If the original and latest reports give different starts, compare both. Base the next unfinished case on confirmed coverage. If uncertain, give a conditional start and the lookup needed to settle it.
 - When continuing someone else's calculation, recover the definition of each index before using it. If the excerpt leaves endpoints undefined, say so and compare plausible conventions on the smallest case where they differ. In particular, a trigger and the event it causes may be one step apart.
 - Otherwise scout a bounded window of public results. Consider [Lean4Human proofs](https://lean4human.org/api/v1/problems?status=proved&limit=10), recent papers, formal libraries, [Books](https://github.com/the-omega-institute/trureturing-books), [Experiments](https://github.com/the-omega-institute/trureturing-experiments) or a reproducible failure.
-- For Lean4Human lists, use `jq '{nextBefore, problems: [.problems[] | {problemId,title,status}]}'` on the first read. Use the returned `problemId` for each shortlisted detail request. Save title searches for related work. For a supplied ID, read `GET /api/v1/problems/{problemId}` first.
 - When assessing what a proposal adds to a cited work, reserve a read for the original passage and nearby remarks before broader searches. For a scout from formal results, use the leading candidate's reference locator and compare the proposed advance with both the paper and the formal statement. Distinguish what the authors state, prove or exclude from what you derive. If unavailable, attribute the description to the source you actually read.
-- Search related work across sources, including `GET /api/v1/problems?status=all&q=<encoded term>&limit=50`. For a variant, search the quantity or property shared by both statements first. If only the seed appears, try the variant's name or problem number. The default list misses proofs and disproofs. Flag skipped or failed searches and inconclusive title matches.
-- For a follow-up, check the discussions above and inspect accepted source at `mergeSha`. Match other proof or disproof receipts by PR number and cite their `proofSha` as submitted versions. A receipt alone does not establish acceptance. Credit each contribution, including reviews and replies. Compare what each argument proves before any weakening to meet the target.
-- For an unproved topic, follow the discussion check with the public admission audit at `target.baselineSha` (`lean/preparation/{target.id}/audit.json`). Inspect clauses, boundary cases and source coverage by field in one request. Check whether the review settles the proposed step. Flag unavailable evidence.
 - Before recommending a classification after a counterexample, look for a positive theorem with exceptions. Compare the formulas and domains, subtract all covered cases and check the remaining inputs directly when feasible. If the lookup is incomplete, make it the first test before scaling a search.
 - Under a request cap, number each URL before fetching it, including failed attempts, retries and each URL in a batch. Check the remaining count before each call. Search this repository early. Reserve a read for the leading issue's replies and check the proposed pilot against exclusions there. At the cap, name any missing checks. Read outstanding replies first on resumption and keep the pilot conditional.
 - When scouting a list, group related results. Read the leading candidate and a plausible alternative from another group. Budget for both discussions and the leading candidate's proof at `mergeSha` and original source. Check both discussions first. Cite what each has settled. If a discussion went unread, keep the comparison provisional. Prefer an unresolved dependency or reusable obstruction to a cosmetic parameter change.

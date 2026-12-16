@@ -1,0 +1,30 @@
+# Check papers and mathematical discussions
+
+**When scouting recent papers**, filter the first listing before terminal output. Extract a bounded sample of IDs, titles and short abstract excerpts with an HTML or feed parser. Report the listing date, sample size and skipped coverage. Once you have candidate IDs and phrases, use the [issue index](issue-search.md) across both states. Never print raw listings or full batches of issue bodies. Reserve reads for the original statements, later work and relevant replies.
+
+**For a targeted paper check**, filter the first extraction in the same command. Print the source identity, PDF page numbers and relevant passages with context. Use the cited page, section or label and check it against the text since printed page numbers can differ. For a short page range, set `url` to the PDF and adjust `first` and `last` in this example.
+
+```sh
+curl -fsS "$url" | pdftotext -layout - - | awk -v first=4 -v last=5 '
+  BEGIN { RS="\f" }
+  NR==1 && first>1 { print substr($0,1,750) }
+  NR>=first && NR<=last { print "PDF page", NR; print $0 }'
+```
+
+**Scanned sources.** Before spending a limited read, choose a route that returns evidence you can inspect. In a text terminal, run this command directly with the PDF URL and page number. Return plain OCR text. Do not send encoded images to the terminal.
+
+```sh
+curl -fsS "$url" | pdftoppm -f "$page" -l "$page" -singlefile -scale-to 2000 -png | tesseract stdin stdout
+```
+
+Check for extraction errors even on exit zero. Quote a few readable words with their page number. Report OCR and visual inspection separately. Verify unclear symbols and apparently absent conditions in a page viewer or leave them open. Keep each qualification with the sentence it modifies.
+
+**For later literature**, reserve a cross-repository search and a read of the strongest match before spending a second GET on the starting paper. Search named results and distinctive terms across repositories, including preprints. For example, use `curl -qfsSG https://api.openalex.org/works --data-urlencode "search=$terms" --data-urlencode 'select=title,publication_year,doi' | jq '.results[]'`. Check the source text. For a Zenodo DOI, `https://api.datacite.org/dois/DOI` can supply the abstract and source links in `relatedIdentifiers`. Check omitted hypotheses and side conditions in the theorem or name them as unverified. Separate the author's claim, the statement you read and any proof you checked. Compare the exact parameters. A search miss cannot establish novelty.
+
+Before proposing an extension from an older preprint, compare the cited revision with the current one within the remaining budget. For arXiv, use the versioned PDF and `https://arxiv.org/pdf/ID` without a version. Extract each version stamp and search by the mathematical claim as well as the old label. Cite the version you observed. Flag any unverified revision or missing passage.
+
+Keep the title, authors, identifier and cited passage with its assumptions. For a table include the headers, relevant rows and notes. Limit broader keyword matches separately so early hits cannot crowd out the cited evidence. Widen incomplete excerpts or flag missing evidence.
+
+**Before ruling out a method**, extract the full limiting statement, including displayed hypotheses. Show where the proposed route meets the decisive conditions. Check that the obstruction survives any rounding in the target. If a condition changes, say what the theorem leaves undecided. A gap in its coverage alone cannot establish that a question is open.
+
+**For Stack Exchange sources**, use `curl --compressed` with the public API first. For a current MathOverflow question use `https://api.stackexchange.com/2.3/questions/{id}?site=mathoverflow&filter=withbody`. Check `answer_count` and insert `/answers` after the ID for replies. For a pinned edition use `/posts/{id}/revisions` with the same parameters. Match `post_id` and `revision_number`. Read the body, follow `has_more` within budget and flag missing evidence. Keep current text separate from the cited revision.
