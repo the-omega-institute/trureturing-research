@@ -5,6 +5,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
+**When scouting recent papers**, filter the first listing before terminal output. Extract a bounded sample of IDs, titles and short abstract excerpts with an HTML or feed parser. Report the listing date, sample size and skipped coverage. Once you have candidate IDs and phrases, use the compact issue index below across both states. Never print raw listings or full batches of issue bodies. Reserve reads for the original statements, later work and relevant replies.
+
 **For a proposed threshold, put the verdict last.** Open with the question, without a yes/no or a claimed range. Show the decisive inequality at the endpoint. When comparing two solutions, check that any object transferred between them stays fixed. Uniqueness within each solution allows different choices. End with the proved range, counterexamples and remaining gaps. Claim sharpness only after settling adjacent cases.
 
 Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
