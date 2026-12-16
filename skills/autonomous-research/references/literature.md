@@ -1,5 +1,9 @@
 # Check papers and mathematical discussions
 
+**Choosing a pilot under a read limit.** Start with unquoted surnames and topic terms in OpenAlex. Request `select=title,publication_year,doi,open_access` and `per_page=100`. Filter titles locally. Select two independent accounts from the first list before fetching PDFs. Read a published conference paper or survey early for structural cases alongside numerical ranges. Preserve a read for the latest result. If a PDF fails, use metadata once and move on.
+
+Before recommending a starting size, check whether all objects of that size reduce to a covered class. Label covered examples as replication and flag unchecked structural cases.
+
 **When scouting recent papers**, filter the first listing before terminal output. Extract a bounded sample of IDs, titles and short abstract excerpts with an HTML or feed parser. Report the listing date, sample size and skipped coverage. Once you have candidate IDs and phrases, use the [issue index](issue-search.md) across both states. Never print raw listings or full batches of issue bodies. Reserve reads for the original statements, later work and relevant replies.
 
 **For a targeted paper check**, filter the first extraction in the same command. Print the source identity, PDF page numbers and relevant passages with context. Use the cited page, section or label and check it against the text since printed page numbers can differ. For a short page range, set `url` to the PDF and adjust `first` and `last` in this example.
