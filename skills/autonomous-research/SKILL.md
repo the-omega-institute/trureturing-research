@@ -11,7 +11,9 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **Before the first GET**, filter in the retrieval command even for a single URL. Search full issue bodies but print a compact index, then read selected discussions in full. Pipe web pages directly into an HTML parser. Never dump raw HTML. Select passages by heading or claim across the page, preserving formulas and nearby qualifications. Flag missing or truncated evidence.
 
-**For a targeted proof check**, filter the first source fetch even with only one GET. Adapt `curl -qfsS "$url" | rg -ni -C 12 'HYPOTHESIS|KEY_TERM|HELPER'` to the claim and likely names in the source. Include renamed uses and the final application. Avoid printing every nonempty line of a long file. If only one step of an extension has been verified, lead with that step and keep the conclusion conditional on the remaining estimates.
+**When comparing formal results**, check each statement at its own revision. Identical names can refer to different definitions. If the statement lives in an unread import, name that module beside the citation and mark any reconstruction as inferred. Cite explicit local lemmas separately.
+
+**For a targeted proof check**, read short proof files in full. Filter long ones on the first GET. Adapt `curl -qfsS "$url" | rg -ni -C 12 'HYPOTHESIS|KEY_TERM|HELPER'` to the claim and likely names in the source. Include renamed uses and the final application. If only one step of an extension has been verified, lead with that step and keep the conclusion conditional on the remaining estimates.
 
 **When checking a deduction**, unpack named structures into their defining properties. State which properties the proof actually uses. If a weaker structure suffices, name it and verify that the conclusion and any cited theorem still apply. For a counterexample, report the sizes it covers. Try embedding a small obstruction at every larger size and check that no new choice can repair it.
 
