@@ -9,7 +9,9 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **Under a compute limit**, run a small decisive case first in a separate command. Print and check its result before extending the range. Use elapsed time and scaling to decide what fits. Enforce the remaining budget with a deadline and report any unfinished range. For an expensive extension, try a single predicted value against a competing witness before a full scan.
 
-**Before the first GET**, filter in the retrieval command even for a single URL. Search full issue bodies but print a compact index, then read selected discussions in full. Pipe web pages directly into an HTML parser. Never dump raw HTML. Select passages by heading or claim across the page, preserving formulas and nearby qualifications. Flag missing or truncated evidence.
+**Before the first GET**, filter in the retrieval command even for a single URL. Search full issue bodies but print a compact index, then read selected discussions in full. Pipe web pages directly into an HTML parser. Never dump raw HTML. For a targeted paper check, select named statements, bounds and nearby proof steps with page numbers. Avoid whole pages matched by common words or variables. Flag missing or truncated evidence.
+
+**When extending a published enumeration**, identify which intermediate bounds still apply. Use the new restrictions to shrink the candidate space. If small, independently derive or enumerate the remaining cases from those bounds, show why the range is exhaustive and check each survivor against the original constraints. Credit the source for any bounds or tables taken on trust.
 
 **When comparing formal results**, check each statement at its own revision. Identical names can refer to different definitions. If the statement lives in an unread import, name that module beside the citation and mark any reconstruction as inferred. Cite explicit local lemmas separately.
 
