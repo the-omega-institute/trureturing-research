@@ -5,7 +5,9 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
-**When recommending an intermediate step**, including after both routes fail, reserve room for a concrete first test. Give one input, a check and what success or failure would change. Try it by hand if feasible. A request to prove a uniform result for arbitrarily large finite instances can already require solving the problem. State what stays fixed, which witnesses must coexist and whether the proposed result implies the goal or conversely. Label a sufficient condition explicitly. Justify any claim of greater strength. Try a construction outside the failed family or a counterexample. Keep untested recommendations provisional.
+**When recommending a direction**, reserve room to test one input in the class you recommend. After ruling out cases, check that your example survives both the earlier results and your new exclusions. Evaluate the proposed change on it and explain what the outcome decides. If no eligible test fits the budget, say which check is missing and keep the recommendation provisional.
+
+**For an intermediate claim**, even after both routes fail, give a concrete first test. A request to prove a uniform result for arbitrarily large finite instances can already require solving the problem. State what stays fixed, which witnesses must coexist and whether the proposed result implies the goal or conversely. Label a sufficient condition explicitly. Justify any claim of greater strength. Try a construction outside the failed family or a counterexample.
 
 **When choosing among open issues**, compare two experiments whose outcomes are still unknown. If a thread already reports a solution to its main question, use the next two available reads for another candidate's opening and replies before starting the pilot. Cite what the alternative test would decide. If no replacement fits the scope or budget, explain the limit. A named issue stays in scope even when solved.
 
