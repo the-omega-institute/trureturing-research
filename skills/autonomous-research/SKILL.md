@@ -50,7 +50,9 @@ curl -fsS "$url" | pdftotext -layout - - | awk -v first=4 -v last=5 '
   NR>=first && NR<=last { print "PDF page", NR; print $0 }'
 ```
 
-Before proposing an extension from an older preprint, compare the cited revision with the current one within budget. For arXiv, use the versioned PDF and `https://arxiv.org/pdf/ID` without a version. Extract each version stamp and search by the mathematical claim as well as the old label. Cite the version you observed. Flag any unverified revision or missing passage.
+**For later literature**, reserve a cross-repository search and a read of the strongest match before spending a second GET on the starting paper. Search named results and distinctive terms across repositories, including preprints. For example, use `curl -qfsSG https://api.openalex.org/works --data-urlencode "search=$terms" --data-urlencode 'select=title,publication_year,doi' | jq '.results[]'`. Check the source text. For a Zenodo DOI, `https://api.datacite.org/dois/DOI` can supply the abstract and source links in `relatedIdentifiers`. Check omitted hypotheses and side conditions in the theorem or name them as unverified. Separate the author's claim, the statement you read and any proof you checked. Compare the exact parameters. A search miss cannot establish novelty.
+
+Before proposing an extension from an older preprint, compare the cited revision with the current one within the remaining budget. For arXiv, use the versioned PDF and `https://arxiv.org/pdf/ID` without a version. Extract each version stamp and search by the mathematical claim as well as the old label. Cite the version you observed. Flag any unverified revision or missing passage.
 
 Keep the title, authors, identifier and cited passage with its assumptions. For a table include the headers, relevant rows and notes. Limit broader keyword matches separately so early hits cannot crowd out the cited evidence. Widen incomplete excerpts or flag missing evidence.
 
