@@ -160,6 +160,16 @@ Claim a computational cross-check only with both replays and the matching values
 
 ## Find a question worth pursuing
 
+**When choosing among open issues here**, fetch one compact index before selecting. Keep headers and filter in the same command.
+
+```sh
+gh api -i 'repos/the-omega-institute/trureturing-research/issues?state=open&sort=updated&per_page=100' --jq '
+  .[] | select(.pull_request == null) |
+  [.number,.comments,.title,.body[:160]] | @tsv'
+```
+
+Check pagination and flag any sampling. Compare two candidates by what a small test can decide. Spend remaining reads on the selected issue and its replies using the named-issue checks. Avoid refetching the index. Keep comparisons based only on snippets provisional.
+
 Keep the original target in view. If a conjecture narrows the possible range of an optimizer or another unknown parameter, test the claim on the full proven range first. Check monotonicity and the least favorable endpoint. State what follows for the actual parameter before reporting a sharper result for a conjectured range.
 
 - Resume a named issue first. Read its question, prior attempts, latest discussion, linked evidence and related open and closed issues. Recheck the strongest usable result before projecting it to a new regime.
