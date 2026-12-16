@@ -1,5 +1,9 @@
 # Check papers and mathematical discussions
 
+**Before the first lookup for a new issue**, reserve a search for work on the leading question by other authors, even for a new preprint. Keep this separate from repository duplicate checks. Use the paper's ID and distinctive terms to check local discussions together when reads are scarce. If coverage is missing, defer registration and name the missing check.
+
+**When a pilot settles part of a question**, restate the source's success criterion and identify the remaining implication under the same assumptions. Check the literature for that gap. Label changes in the information available, error tolerance or required conclusion as variants and explain what they imply for the original question.
+
 **Choosing a pilot under a read limit.** Reserve a read for the strongest source. For broad discovery try unquoted surnames and topic terms in OpenAlex. Request `select=title,publication_year,doi,open_access` and `per_page=100`. Filter titles locally. Select two independent accounts from the first list before fetching PDFs. Read a published conference paper or survey early for structural cases alongside numerical ranges. If a PDF fails, use metadata once and move on.
 
 **Checking for a recent resolution.** Search preprints early with distinctive topic words, leaving out the original authors so later work by others can match. For arXiv try `curl -qfsSG https://arxiv.org/search/ --data-urlencode "query=$terms" --data-urlencode 'searchtype=title' --data-urlencode 'order=-announced_date_first'` piped into an HTML parser. Read the original statement of the best match. If an index returns HTTP 429, count the attempt and switch sources for this round. Check the HTTP result even when the parser succeeds. A failed lookup leaves coverage unknown.
