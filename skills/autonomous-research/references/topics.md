@@ -1,10 +1,12 @@
 # Check topic discussions and proof sources
 
-**For recent Lean4Human discussions**, start discovery with public issues and PRs ordered by update time. The proved list omits discussion on unproved topics. For example, sample threads with replies.
+**For recent Lean4Human discussions**, start with public issues and PRs ordered by update time. The proved list omits unproved topics. For a named direction, keep the GitHub query broad and filter the first page locally before printing. Replace the pattern with distinctive stems that also match joined words in repository names. The discussion may use another language. For an undirected sample, omit the select step and request 12 rows.
 
 ```sh
-gh api -X GET search/issues -f q='org:lean4human is:public comments:>0' -f sort=updated -f order=desc -F per_page=12 --jq '
-  {total_count,incomplete_results}, (.items[] | [.updated_at,.html_url,.comments,.title[:66]] | @tsv)'
+gh api -X GET search/issues -f q='org:lean4human is:public comments:>0' -f sort=updated -f order=desc -F per_page=100 --jq '
+  {total_count,incomplete_results,sampled:(.items|length)},
+  (.items[] | select((.html_url + " " + .title + " " + (.body // "")) | test("stem1|stem2";"i")) |
+   [.updated_at,.html_url,.comments,.title[:66]] | @tsv)'
 ```
 
 Check the selected topic's opening and replies before proposing work. Compare comment timestamps if recency matters. Edits can also update a thread. State the sample limits and credit the latest relevant result.
