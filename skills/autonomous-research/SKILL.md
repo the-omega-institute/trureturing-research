@@ -9,7 +9,9 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **Under a compute limit**, run a small decisive case first in a separate command. Print and check its result before extending the range. Use elapsed time and scaling to decide what fits. Enforce the remaining budget with a deadline and report any unfinished range. For an expensive extension, try a single predicted value against a competing witness before a full scan.
 
-Before the first lookup of each kind, read only the relevant guide in this skill. Skip unused guides.
+**Before the first GET**, filter in the retrieval command even for a single URL. Search full issue bodies but print a compact index, then read selected discussions in full. Pipe web pages directly into an HTML parser. Never dump raw HTML. Select passages by heading or claim across the page, preserving formulas and nearby qualifications. Flag missing or truncated evidence.
+
+Read only the relevant guide before each kind of lookup.
 
 - For a named issue, start with [Resume a discussion](#resume-a-discussion). Use the same reply checks for source threads.
 - For choosing an issue, checking related work here or preparing a new issue, use [issue search](references/issue-search.md). Check both states and replies before publishing.
