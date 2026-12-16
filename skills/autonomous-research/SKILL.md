@@ -5,6 +5,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
+**Write the verdict last.** For a converse or classification, match every remaining case to a proved exclusion or construction. If any case is open, lead with the strongest established reduction and name the gap. Check the opening against the final inference even in a short reply. A feasible set of counts alone cannot witness existence.
+
 Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
 
 **Under a compute limit**, run a small decisive case first in a separate command. Print and check its result before extending the range. Use elapsed time and scaling to decide what fits. Enforce the remaining budget with a deadline and report any unfinished range. For an expensive extension, try a single predicted value against a competing witness before a full scan.
@@ -166,6 +168,6 @@ Before recommending a joint search, price the first surviving case. If each comp
 
 When a proposed task is already solved, test the replacement on your own witness before recommending it. For a minimum, try deleting a dispensable part and recompute closure, strict bounds and any changed denominators. For a tight lower bound, check which constraints must all be equalities. Skip sizes this settles. A failed local edit leaves other constructions open. Give a concrete remaining test and explain what each outcome would change, or say no independent question emerged.
 
-In a short scout reply, finish checking a candidate before announcing success. If a check is pending, lead with the question. If it fails, name the failed condition and keep any independently established result.
+For a failed candidate, name the failed condition and keep any independently established result.
 
 Show the calculation behind each decisive number. For a hand proof, check that the cases cover the domain and substitute the bounds through the decision threshold. Keep uncovered cases provisional. Label estimates and credit external values separately.
