@@ -1,10 +1,10 @@
 # Find related issues
 
-**When choosing among open issues here**, run this filter on the first GET. Replace TOPIC with distinctive terms or use "." for an unrestricted scout. Prefer whole words for short ambiguous terms. Search full bodies, prioritize title matches and show up to 5000 characters for only the first two leads. Keep the remaining matches visible as excerpts.
+**When choosing among open issues here**, run this filter on the first GET. For English topic words, replace TOPIC with whole terms including the intended variants, e.g. `graph(s)?|sequence(s)?|word(s)?`. Keep the boundaries around the group so a suffix in an unrelated title cannot displace a lead. For an unrestricted scout replace the entire regex with `"."`. For identifiers or languages without word spacing use a suitable literal or pattern instead. Search full bodies, prioritize title matches and show up to 5000 characters for only the first two leads. Keep the remaining matches visible as excerpts.
 
 ```sh
 gh api -i 'repos/the-omega-institute/trureturing-research/issues?state=open&sort=updated&per_page=100' --jq '
-  "TOPIC" as $re |
+  "\\b(TOPIC)\\b" as $re |
   map(select(.pull_request == null) | .body //= "") |
   (map(select(.title | test($re;"i"))) +
    map(select((.title | test($re;"i") | not) and (.body | test($re;"i"))))) |
@@ -14,7 +14,9 @@ gh api -i 'repos/the-omega-institute/trureturing-research/issues?state=open&sort
     .body[:$limit]] | @tsv'
 ```
 
-Check pagination and flag any sampling. Compare two candidates by what a small test can decide. If both openings are complete, spend the next two reads on their replies using the named-issue checks. A thread marked open can already contain a solution. Check clipped evidence before relying on it and keep any comparison based on excerpts provisional.
+Check pagination and flag any sampling. For anonymous reads with curl and jq, enable `set -o pipefail` and use `curl -qfsS -w '%{stderr}Link: %header{link}\n' URL` with curl 7.84 or newer. Check the request succeeded before interpreting an empty result. Count failed reads against the budget.
+
+Compare two candidates by what a small test can decide. If both openings are complete, spend the next two reads on their replies using the named-issue checks. A thread marked open can already contain a solution. Check clipped evidence before relying on it and keep any comparison based on excerpts provisional.
 
 **For one proposal with distinctive public clues**, first append `in:title,body,comments TERMS` to the `is:issue` query below. Use a stable phrase, identifier or pair of input values without thousands separators. Leave proposed outcomes and new cutoffs out of the query. Check them against the actual replies even if the opening has no match. Cite decisive evidence. Broaden the search on a miss or partial match.
 
