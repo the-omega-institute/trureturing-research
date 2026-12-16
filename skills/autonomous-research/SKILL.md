@@ -90,14 +90,17 @@ Match the target ID and paths to the problem record. Check the imported declarat
 
 **To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
 
-**Index replies on the first read** for each shortlisted thread, even if the issue reports zero comments. Replace "." in `test` with any topic filter. Keep the last two matches. For an older exclusion cited in the opening, put its numeric comment ID in the empty list below. Keep all body output inside this selection. Appending a second keyword dump can hide the index and decisive replies.
+**Index replies on the first read** of each shortlisted thread, even with zero reported comments. Use this bounded `--jq` on the comments GET itself. Keep the index and excerpt limits even on the last available read. Replace "." with distinctive phrases from the original target and its possible resolutions. Keep the last two opening matches and any older numeric comment IDs in `$ids`. For each match keep the first and last replies on this page citing its URL. A closing disclaimer can mention the target without advancing it. Check for corrections and unmet assumptions before following a newer subproblem. A clipped reply supports only what you can see.
 
 ```sh
 gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
   ([length,(map(.id)|unique|length)] | @tsv),
   (.[] | [.id,.user.login,.body[:48]] | @tsv),
-  ([] as $ids | (map(select(.body | test(".";"i"))) | .[-2:]) as $recent |
-    .[] | select(.id as $id | ($ids + ($recent | map(.id))) | index($id) != null) |
+  ([] as $ids |
+    (map(select(.body[:240] | test(".";"i"))) | .[-2:]) as $claims |
+    ([ $claims[].html_url as $url |
+       map(select(.body | contains($url))) | (.[0], .[-1]) | select(. != null) ]) as $links |
+    (map(select(.id as $id | $ids | index($id) != null)) + $claims + $links | unique_by(.id))[] |
     .html_url, (.body | length), .body[:3000])'
 ```
 
