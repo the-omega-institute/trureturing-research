@@ -17,7 +17,7 @@ curl -fsS "$url" | pdftoppm -f "$page" -l "$page" -singlefile -scale-to 2000 -pn
 
 Check for extraction errors even on exit zero. Quote a few readable words with their page number. Report OCR and visual inspection separately. Verify unclear symbols and apparently absent conditions in a page viewer or leave them open. Keep each qualification with the sentence it modifies.
 
-**Before proposing a classification**, check that the original constraints can hold together. For a process, test every required endpoint first, including strict inequalities. If each choice must work from the same starting state, combine the necessary conditions across choices. Give the verdict for the original question first. Label a local or relaxed version separately and say which requirement changed.
+**Before proposing a classification or uniqueness test**, check existence against exclusions in the opening post and earlier replies. Would a solution contain a smaller forbidden object? If so, explain why uniqueness is vacuous there and test a viable parameter or a separate local question. Attribute unchecked exclusions. For a process, test every required endpoint first, including strict inequalities. If each choice must work from the same starting state, combine the necessary conditions across choices. Give the verdict for the original question first. Label a local or relaxed version separately and say which requirement changed.
 
 **When a conclusion turns on arithmetic**, show a cheap independent check from the original data when available. For example, compare the sum of eigenvalues with the diagonal sum, or count a total by a different partition. Show both values and resolve discrepancies before using the result. State what the check leaves open.
 
@@ -65,16 +65,18 @@ Check the selected topic's opening and replies before proposing work. Compare co
 
 **To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
 
-**Index replies on the first read** for each shortlisted thread, even if the issue reports zero comments. Keep the filter in the same command. A raw page can exceed the terminal limit.
+**Index replies on the first read** for each shortlisted thread, even if the issue reports zero comments. Replace "." in `test` with any topic filter. Keep the last two matches. For an older exclusion cited in the opening, put its numeric comment ID in the empty list below. Keep all body output inside this selection. Appending a second keyword dump can hide the index and decisive replies.
 
 ```sh
 gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
   ([length,(map(.id)|unique|length)] | @tsv),
   (.[] | [.id,.user.login,.body[:48]] | @tsv),
-  (.[-1] | select(. != null) | .html_url,.body)'
+  ([] as $ids | (map(select(.body | test(".";"i"))) | .[-2:]) as $recent |
+    .[] | select(.id as $id | ($ids + ($recent | map(.id))) | index($id) != null) |
+    .html_url, (.body | length), .body[:3000])'
 ```
 
-Compare distinct IDs across pages with the issue count. Check for truncated output before claiming full index coverage. Follow `rel="last"` for the latest evidence and work backward as needed. For a specific topic, filter by it before selecting the last body. Read relevant replies in context before repeating a pilot.
+Compare distinct IDs across pages with the issue count. Check for truncated output before claiming full index coverage. Follow `rel="last"` for the latest evidence and work backward as needed. Check clipped replies and cited earlier arguments before relying on them. Report any unread evidence separately from index coverage.
 
 **For work in progress in a source topic repository**, check its issues and PRs together. Filter the first page in the same command and check pagination.
 
