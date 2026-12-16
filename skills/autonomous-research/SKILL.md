@@ -92,17 +92,18 @@ Match the target ID and paths to the problem record. Check the imported declarat
 
 **To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
 
-**Index replies on the first read** of each shortlisted thread, even with zero reported comments. Use this bounded `--jq` on the comments GET itself. Keep the index and excerpt limits even on the last available read. Replace "." with distinctive phrases from the original target and its possible resolutions. Keep the last two opening matches and any older numeric comment IDs in `$ids`. For each match keep the first and last replies on this page citing its URL. A closing disclaimer can mention the target without advancing it. Check for corrections and unmet assumptions before following a newer subproblem. A clipped reply supports only what you can see.
+**Index replies on the first read** even with zero reported comments. Run this bounded `--jq` on the comments GET. Put numeric IDs from the question in `$ids` on every page. Replace "." with distinctive phrases from the target. Keep the last two opening matches. For each selected ID, the index shows which replies cite it and the first two and last two get excerpts. Check any intervening references for corrections before relying on the claim. Flag unread evidence.
 
 ```sh
 gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
+  [] as $ids |
+  ($ids + (map(select(.body[:240] | test(".";"i")) | .id) | .[-2:]) | unique) as $keep |
+  map(.refs = [.body | scan("#issuecomment-[0-9]+") | ltrimstr("#issuecomment-") |
+    tonumber | select(. as $id | $keep | index($id) != null)]) |
   ([length,(map(.id)|unique|length)] | @tsv),
-  (.[] | [.id,.user.login,.body[:48]] | @tsv),
-  ([] as $ids |
-    (map(select(.body[:240] | test(".";"i"))) | .[-2:]) as $claims |
-    ([ $claims[].html_url as $url |
-       map(select(.body | contains($url))) | (.[0], .[-1]) | select(. != null) ]) as $links |
-    (map(select(.id as $id | $ids | index($id) != null)) + $claims + $links | unique_by(.id))[] |
+  (.[] | [.id,.user.login,.body[:48],(.refs | join(","))] | @tsv),
+  ([ $keep[] as $id | map(select(.refs | index($id) != null)) | (.[:2] + .[-2:])[] ] as $links |
+    (map(select(.id as $id | $keep | index($id) != null)) + $links | unique_by(.id))[] |
     .html_url, (.body | length), .body[:3000])'
 ```
 
