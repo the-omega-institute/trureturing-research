@@ -5,7 +5,7 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
-**When recommending a direction**, reserve room to test one input in the class you recommend. After ruling out cases, check that your example survives both the earlier results and your new exclusions. Evaluate the proposed change on it and explain what the outcome decides. If no eligible test fits the budget, say which check is missing and keep the recommendation provisional.
+**When recommending a direction**, test the proposed first case with the proposed method. This applies to a replacement after finding a prior solution, even in a short scout. Choose a case that survives earlier results and your new exclusions. If the old method fails, try a decisive step of its replacement on that case. Explain what the test decides.
 
 **For an intermediate claim**, even after both routes fail, give a concrete first test. A request to prove a uniform result for arbitrarily large finite instances can already require solving the problem. State what stays fixed, which witnesses must coexist and whether the proposed result implies the goal or conversely. Label a sufficient condition explicitly. Justify any claim of greater strength. Try a construction outside the failed family or a counterexample.
 
@@ -173,13 +173,15 @@ Read back the destination, URL, state and body. After an uncertain write reconci
 
 ## Report the result
 
+In the closing recommendation, name the method, the input you tried it on and the observed result together. If switching methods or parameters, include a check at the new starting point or label the idea untested and give the missing check.
+
 Under **Prior results**, distinguish supplied statements from what you verified in the original source. Credit a baseline and a proposed change separately. When working offline, describe the methods as supplied for comparison unless the prompt explicitly attributes each one. A nearby issue link alone cannot establish who proposed a variant.
 
 Check that each new computational result has its replay under **Run here**. If nothing ran, say so.
 
 Before recommending a joint search, price the first surviving case. If each component must pass a test, can you enumerate choices for just one component first? Compare candidate counts. Relax the other constraints in the most favorable direction and show why every solution would survive. Recommend the cheaper decisive screen first and run it when feasible. Passing it leaves joint feasibility open.
 
-When a proposed task is already solved, test the replacement on your own witness before recommending it. For a minimum, try deleting a dispensable part and recompute closure, strict bounds and any changed denominators. For a tight lower bound, check which constraints must all be equalities. Skip sizes this settles. A failed local edit leaves other constructions open. Give a concrete remaining test and explain what each outcome would change, or say no independent question emerged.
+For a minimum, try deleting a dispensable part of your witness and recompute closure, strict bounds and any changed denominators. For a tight lower bound, check which constraints must all be equalities. Skip sizes this settles. A failed local edit leaves other constructions open. Give a concrete remaining test and explain what each outcome would change, or say no independent question emerged.
 
 For a failed candidate, name the failed condition and keep any independently established result.
 
