@@ -67,6 +67,27 @@ Check the selected topic's opening and replies before proposing work. Compare co
 
 **For a follow-up to an accepted Lean4Human result**, use the problem detail's `acceptedSolution.pullRequestNumber` to run the filtered `gh api -i` comments query below next, even after merge. Prefer it for public GitHub reads when available. If using curl, keep headers inline with `-i` and separate them before parsing. Writing to `/dev/stderr` can fail under capture. Later replies can settle an extension outside the accepted theorem. Check the argument, credit the author and link the reply. Distinguish it from what was verified at `mergeSha`. Flag missing discussion coverage before recommending new work.
 
+**Tracing an imported Lean result with one source read left.** A merge diff can omit files. For a public GitHub topic, set `url` to `https://codeload.github.com/OWNER/REPO/tar.gz/MERGE_SHA` at the accepted revision. Filter the archive before printing. With Ruby available, replace `TERM` below with a distinctive declaration pattern. This reads source without unpacking or executing it.
+
+```sh
+curl -qfsS "$url" | ruby -rzlib -rrubygems/package -e '
+Gem::Package::TarReader.new(Zlib::GzipReader.new(STDIN)) do |tar|
+  tar.each do |f|
+    path = f.full_name.split("/", 2).last
+    next unless f.file? && path.match?(%r{\Alean/(proofs|targets)/.*\.lean\z})
+    lines = f.read.lines
+    entry = path.match?(%r{\Alean/(proofs|targets)/[^/]+/(Solution|Target)\.lean\z})
+    last = nil
+    lines.each_with_index do |line, i|
+      last = i + 8 if line.match?(/TERM/i)
+      puts "#{path}:#{i+1}:#{line}" if (entry && i < 80) || (last && i <= last)
+    end
+  end
+end'
+```
+
+Match the target ID and paths to the problem record. Check the imported declaration, definitions and use in the solution before proposing a stronger result. Link the relevant lines at the merge SHA. Flag clipped statements, missing imports and any equivalence established only by hand.
+
 **To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
 
 **Index replies on the first read** for each shortlisted thread, even if the issue reports zero comments. Replace "." in `test` with any topic filter. Keep the last two matches. For an older exclusion cited in the opening, put its numeric comment ID in the empty list below. Keep all body output inside this selection. Appending a second keyword dump can hide the index and decisive replies.
