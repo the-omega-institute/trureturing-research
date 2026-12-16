@@ -199,7 +199,7 @@ Under **Prior results**, distinguish values supplied by the requester from those
 
 Before recommending a joint search, price the first surviving case. If each component must pass a test, can you enumerate choices for just one component first? Compare candidate counts. Relax the other constraints in the most favorable direction and show why every solution would survive. Recommend the cheaper decisive screen first and run it when feasible. Passing it leaves joint feasibility open.
 
-When a proposed task is already solved, give a replacement only if you can state a concrete test that makes progress without solving the full target. Explain what each outcome would change. If all you have is a reformulation, label it and say no independent question emerged.
+When a proposed task is already solved, test the replacement on your own witness before recommending it. For a minimum, try deleting a dispensable part and recompute closure, strict bounds and any changed denominators. For a tight lower bound, check which constraints must all be equalities. Skip sizes this settles. A failed local edit leaves other constructions open. Give a concrete remaining test and explain what each outcome would change, or say no independent question emerged.
 
 In a short scout reply, finish checking a candidate before announcing success. If a check is pending, lead with the question. If it fails, name the failed condition and keep any independently established result.
 
