@@ -1,14 +1,20 @@
 # Find related issues
 
-**When choosing among open issues here**, fetch one compact index before selecting. Keep headers and filter in the same command.
+**When choosing among open issues here**, run this filter on the first GET. Replace TOPIC with distinctive terms or use "." for an unrestricted scout. Prefer whole words for short ambiguous terms. Search full bodies, prioritize title matches and show up to 5000 characters for only the first two leads. Keep the remaining matches visible as excerpts.
 
 ```sh
 gh api -i 'repos/the-omega-institute/trureturing-research/issues?state=open&sort=updated&per_page=100' --jq '
-  .[] | select(.pull_request == null) |
-  [.number,.comments,.title,.body[:160]] | @tsv'
+  "TOPIC" as $re |
+  map(select(.pull_request == null) | .body //= "") |
+  (map(select(.title | test($re;"i"))) +
+   map(select((.title | test($re;"i") | not) and (.body | test($re;"i"))))) |
+  to_entries[] | (if .key < 2 then 5000 else 160 end) as $limit | .value |
+  [.number,.comments,.html_url,.title,
+    (if (.body|length) > $limit then "excerpt" else "full" end),
+    .body[:$limit]] | @tsv'
 ```
 
-Check pagination and flag any sampling. Compare two candidates by what a small test can decide. Spend remaining reads on the selected issue and its replies using the named-issue checks. Avoid refetching the index. Keep comparisons based only on snippets provisional.
+Check pagination and flag any sampling. Compare two candidates by what a small test can decide. If both openings are complete, spend the next two reads on their replies using the named-issue checks. A thread marked open can already contain a solution. Check clipped evidence before relying on it and keep any comparison based on excerpts provisional.
 
 **For one proposal with distinctive public clues**, first append `in:title,body,comments TERMS` to the `is:issue` query below. Use a stable phrase, identifier or pair of input values without thousands separators. Leave proposed outcomes and new cutoffs out of the query. Check them against the actual replies even if the opening has no match. Cite decisive evidence. Broaden the search on a miss or partial match.
 
