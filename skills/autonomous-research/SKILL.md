@@ -45,6 +45,8 @@ Compare distinct IDs across pages with the issue count. Check for truncated outp
 
 ## Compare approaches
 
+**When inferring a pattern from summaries**, try to construct two simple examples with the same observations and opposite verdicts. Settle the question before optimizing an extreme. After any adjustment, recheck all totals, endpoints and feasibility on the final examples. Separate what fits the summaries from what the original process generates.
+
 **Before reporting progress**, try deriving your conclusion directly from what is already known. Combine endpoint conditions without the path, or apply the existing bound to the proposed subset. Credit direct consequences and say what extra cases, if any, the new argument rules out. Choose a next test beyond that baseline.
 
 **When single changes fail**, try the smallest combined change before recommending a wider search. Choose a case where the changes interact. Show the interaction and compare the result with the separate changes. Say which combinations remain untested.
