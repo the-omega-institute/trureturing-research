@@ -11,6 +11,8 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 
 **Before the first GET**, filter in the retrieval command even for a single URL. Search full issue bodies but print a compact index, then read selected discussions in full. Pipe web pages directly into an HTML parser. Never dump raw HTML. Select passages by heading or claim across the page, preserving formulas and nearby qualifications. Flag missing or truncated evidence.
 
+**When checking a deduction**, unpack named structures into their defining properties. State which properties the proof actually uses. If a weaker structure suffices, name it and verify that the conclusion and any cited theorem still apply.
+
 Read only the relevant guide before each kind of lookup.
 
 - For a named issue, start with [Resume a discussion](#resume-a-discussion). Use the same reply checks for source threads.
