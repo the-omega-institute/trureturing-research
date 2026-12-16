@@ -5,6 +5,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
+**When choosing among open issues**, compare two experiments whose outcomes are still unknown. If a thread already reports a solution to its main question, use the next two available reads for another candidate's opening and replies before starting the pilot. Cite what the alternative test would decide. If no replacement fits the scope or budget, explain the limit. A named issue stays in scope even when solved.
+
 **Checking representative cases.** Before calling a search exhaustive, have the replay derive the class of each chosen representative from the original input and assert coverage of the required classes. Check for duplicates and omissions. If symmetry supplies a missing class, show why it preserves the measured quantity. Distinguish coverage of values from coverage of every input.
 
 **Before adding your own conjecture**, test its first fresh prediction when scope and budget permit, even for a closing suggestion. Separate this pilot from the requested range. Check predicted locations and values independently. If a prediction fails, give the counterexample and say what survives. If a test is out of scope, report only the observed pattern and the missing check.
