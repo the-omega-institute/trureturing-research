@@ -1,5 +1,14 @@
 # Find related issues
 
+**Anonymous scouting.** Keep the same filters for curl. Apply exclusions before selecting the first two leads. Pipe each response directly into the corresponding jq filter in the same shell command, including the [reply index](../SKILL.md#resume-a-discussion). Printing raw JSON can truncate the evidence and cost another read.
+
+```sh
+set -o pipefail
+curl -qfsS -w '%{stderr}Link: %header{link}\n' "$url" | jq -r "$filter"
+```
+
+Use the quoted jq program below as the filter for the issue list. Check curl supports the header format (7.84+) and check command success. Count failed reads against the budget.
+
 **When choosing among open issues here**, run this filter on the first GET. For English topic words, replace TOPIC with whole terms including the intended variants, e.g. `graph(s)?|sequence(s)?|word(s)?`. Keep the boundaries around the group so a suffix in an unrelated title cannot displace a lead. For an unrestricted scout replace the entire regex with `"."`. For identifiers or languages without word spacing use a suitable literal or pattern instead. Search full bodies, prioritize title matches and show up to 5000 characters for only the first two leads. Keep the remaining matches visible as excerpts.
 
 ```sh
@@ -14,7 +23,7 @@ gh api -i 'repos/the-omega-institute/trureturing-research/issues?state=open&sort
     .body[:$limit]] | @tsv'
 ```
 
-Check pagination and flag any sampling. For anonymous reads with curl and jq, enable `set -o pipefail` and use `curl -qfsS -w '%{stderr}Link: %header{link}\n' URL` with curl 7.84 or newer. Check the request succeeded before interpreting an empty result. Count failed reads against the budget.
+Check pagination and flag any sampling.
 
 For a broad scout, pick a backup from the remaining titles. If both expanded openings are complete, spend the next two reads on their replies using the named-issue checks. A thread marked open can already report a solution. In that case check the backup before retrieving optional excerpts. Distinguish reported solutions from verified ones. Check clipped evidence before relying on it and keep any comparison based on excerpts provisional.
 
