@@ -52,6 +52,8 @@ Before proposing an extension from an older preprint, compare the cited revision
 
 Keep the title, authors, identifier and cited passage with its assumptions. For a table include the headers, relevant rows and notes. Limit broader keyword matches separately so early hits cannot crowd out the cited evidence. Widen incomplete excerpts or flag missing evidence.
 
+**Before ruling out a method**, extract the full limiting statement, including displayed hypotheses. Show where the proposed route meets the decisive conditions. Check that the obstruction survives any rounding in the target. If a condition changes, say what the theorem leaves undecided. A gap in its coverage alone cannot establish that a question is open.
+
 **For Stack Exchange sources**, use `curl --compressed` with the public API first. For a current MathOverflow question use `https://api.stackexchange.com/2.3/questions/{id}?site=mathoverflow&filter=withbody`. Check `answer_count` and insert `/answers` after the ID for replies. For a pinned edition use `/posts/{id}/revisions` with the same parameters. Match `post_id` and `revision_number`. Read the body, follow `has_more` within budget and flag missing evidence. Keep current text separate from the cited revision.
 
 **For recent Lean4Human discussions**, start discovery with public issues and PRs ordered by update time. The proved list omits discussion on unproved topics. For example, sample threads with replies.
