@@ -5,6 +5,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
+**Before adding your own conjecture**, test its first fresh prediction when scope and budget permit, even for a closing suggestion. Separate this pilot from the requested range. Check predicted locations and values independently. If a prediction fails, give the counterexample and say what survives. If a test is out of scope, report only the observed pattern and the missing check.
+
 **Write the verdict last.** For a converse or classification, match every remaining case to a proved exclusion or construction. If any case is open, lead with the strongest established reduction and name the gap. Check the opening against the final inference even in a short reply. A feasible set of counts alone cannot witness existence.
 
 Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
