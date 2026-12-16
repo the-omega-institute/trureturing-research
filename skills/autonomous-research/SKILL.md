@@ -5,6 +5,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
+**For a proposed threshold, put the verdict last.** Open with the question, without a yes/no or a claimed range. Show the decisive inequality at the endpoint. When comparing two solutions, check that any object transferred between them stays fixed. Uniqueness within each solution allows different choices. End with the proved range, counterexamples and remaining gaps. Claim sharpness only after settling adjacent cases.
+
 Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
 
 **When a sharp bound comes from averaging**, check which mixtures can attain it before proposing perturbations. For independent draws, try changing just one component of a repeated extremal choice. A strict case with positive probability forces strictness if every case satisfies the bound. Distinguish an attaining example from a classification of all optimizers.
@@ -197,6 +199,6 @@ Before recommending a joint search, price the first surviving case. If each comp
 
 When a proposed task is already solved, give a replacement only if you can state a concrete test that makes progress without solving the full target. Explain what each outcome would change. If all you have is a reformulation, label it and say no independent question emerged.
 
-In a short scout reply, finish checking a candidate before announcing success. If a check is still in progress, lead with the question and give the verdict after the evidence. If the candidate fails, name the failed condition and say what remains open. Keep any independently established result.
+In a short scout reply, finish checking a candidate before announcing success. If a check is pending, lead with the question. If it fails, name the failed condition and keep any independently established result.
 
 Show the calculation behind each decisive number. For a hand proof, check that the cases cover the domain and substitute the bounds through the decision threshold. Keep uncovered cases provisional. Label estimates and credit external values separately.
