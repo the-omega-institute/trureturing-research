@@ -16,7 +16,7 @@ gh api -i 'repos/the-omega-institute/trureturing-research/issues?state=open&sort
 
 Check pagination and flag any sampling. For anonymous reads with curl and jq, enable `set -o pipefail` and use `curl -qfsS -w '%{stderr}Link: %header{link}\n' URL` with curl 7.84 or newer. Check the request succeeded before interpreting an empty result. Count failed reads against the budget.
 
-Compare two candidates by what a small test can decide. If both openings are complete, spend the next two reads on their replies using the named-issue checks. A thread marked open can already contain a solution. Check clipped evidence before relying on it and keep any comparison based on excerpts provisional.
+For a broad scout, pick a backup from the remaining titles. If both expanded openings are complete, spend the next two reads on their replies using the named-issue checks. A thread marked open can already report a solution. In that case check the backup before retrieving optional excerpts. Distinguish reported solutions from verified ones. Check clipped evidence before relying on it and keep any comparison based on excerpts provisional.
 
 **For one proposal with distinctive public clues**, first append `in:title,body,comments TERMS` to the `is:issue` query below. Use a stable phrase, identifier or pair of input values without thousands separators. Leave proposed outcomes and new cutoffs out of the query. Check them against the actual replies even if the opening has no match. Cite decisive evidence. Broaden the search on a miss or partial match.
 
