@@ -45,6 +45,8 @@ Compare distinct IDs across pages with the issue count. Check for truncated outp
 
 ## Compare approaches
 
+**Before reporting progress**, try deriving your conclusion directly from what is already known. Combine endpoint conditions without the path, or apply the existing bound to the proposed subset. Credit direct consequences and say what extra cases, if any, the new argument rules out. Choose a next test beyond that baseline.
+
 **When single changes fail**, try the smallest combined change before recommending a wider search. Choose a case where the changes interact. Show the interaction and compare the result with the separate changes. Say which combinations remain untested.
 
 **For a proposed threshold, put the verdict last.** Open with the question, without a yes/no or a claimed range. Show the decisive inequality at the endpoint. When comparing two solutions, check that any object transferred between them stays fixed. Uniqueness within each solution allows different choices. End with the proved range, counterexamples and remaining gaps. Claim sharpness only after settling adjacent cases.
