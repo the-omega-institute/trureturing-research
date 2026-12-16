@@ -5,6 +5,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
+**Checking representative cases.** Before calling a search exhaustive, have the replay derive the class of each chosen representative from the original input and assert coverage of the required classes. Check for duplicates and omissions. If symmetry supplies a missing class, show why it preserves the measured quantity. Distinguish coverage of values from coverage of every input.
+
 **Before adding your own conjecture**, test its first fresh prediction when scope and budget permit, even for a closing suggestion. Separate this pilot from the requested range. Check predicted locations and values independently. If a prediction fails, give the counterexample and say what survives. If a test is out of scope, report only the observed pattern and the missing check.
 
 **Write the verdict last.** For an exclusion, derive the full range of each auxiliary variable from the original constraints. Check both endpoints, including zero, and fix parameters in an order that covers every case simultaneously. Test any numerical illustration separately against the original definition. For a converse or classification, match every remaining case to a proved exclusion or construction. If any case is open, lead with the strongest established reduction and name the gap. Check the opening against the final inference even in a short reply. A feasible set of counts alone cannot witness existence.
