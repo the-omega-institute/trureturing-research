@@ -35,6 +35,8 @@ When a counterexample rules out an integer bound, try the next feasible bound wi
 
 **When two methods tie**, test each direction of disagreement separately before scaling up. Try a small input on which one succeeds and every option for the other fails. If the example needs relaxed assumptions, identify what remains open under the original rules. Give a witness, an exclusion or an unresolved verdict for each direction.
 
+**Before recommending a repair with adjustable choices**, test one input where its requirements compete. Try to force equality in several elementary bounds at once. Can the same choice attain them all? Recompute any conflicting values directly from the input before ruling out every choice. Substitute any proposed error allowance back into the target before recommending it. If equivalent, name a separately testable step. For a local fallback, say which choices remain allowed and test whether the failure persists arbitrarily close to the proposed point, for example along a continuous symmetry.
+
 For each surviving route, give a concrete input, the first check and what it would decide. Compare two viable routes on the same time budget when available. Explain the choice and what observation would change it. If only one survives, give that one. If none survives, state the remaining gap.
 
 Before recommending another test on the pilot, substitute the results already known. If a total and one component determine the remainder, show the subtraction now. Choose a new input or a separately testable constraint whose outcome is still unknown. Limit each prediction to what the check can establish. For example, a nonnegative second variation leaves flat directions unresolved.
