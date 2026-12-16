@@ -36,7 +36,7 @@ Work from public evidence and the user's scope. A bare invocation runs one read-
 Read only the relevant guide before each kind of lookup.
 
 - For a named issue, start with [Resume a discussion](#resume-a-discussion). Use the same reply checks for source threads.
-- For choosing an issue, checking related work here or preparing a new issue, use [issue search](references/issue-search.md). Check both states and replies before publishing.
+- For choosing an issue, checking related work here or preparing a new issue, use [issue search](references/issue-search.md). When deciding whether to open an issue, also read the [literature guide](references/literature.md) before the first lookup, even when starting from a PR. Reserve an independent search before spending the last reads on retries. Report any gap in coverage. Check both states and replies before publishing.
 - For recent papers, PDF passages, later literature or Stack Exchange posts, use [literature](references/literature.md).
 - For Lean4Human or another source topic, use [topic discussions and proof sources](references/topics.md). Check replies even after a merge.
 

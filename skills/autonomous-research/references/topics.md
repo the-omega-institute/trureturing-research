@@ -13,7 +13,7 @@ Check the selected topic's opening and replies before proposing work. Compare co
 
 - For Lean4Human lists, use `jq '{nextBefore, problems: [.problems[] | {problemId,title,status}]}'` on the first read. Use the returned `problemId` for each shortlisted detail request. Save title searches for related work. For a supplied ID, read `GET /api/v1/problems/{problemId}` first.
 
-**For a Lean4Human scout**, read problem detail once with `jq '{problemId,status,statement,target,repository,acceptedSolution,references}'`. An unproved topic can have a settled subproblem. Check the returned repository and relevant replies before the admission audit or broader literature. Credit any resolution and separate it from formal acceptance.
+**For a Lean4Human scout**, when starting from a topic PR or issue URL, use the entire `L4H-...` repository name including its descriptive suffix as `problemId`. Read problem detail once with `jq '{problemId,status,statement,target,repository,acceptedSolution,references}'`. Match the returned ID before using the receipt. An unproved topic can have a settled subproblem. Check the returned repository and relevant replies before the admission audit or broader literature. Credit any resolution and separate it from formal acceptance.
 
 **For any source topic repository**, check issues and PRs together, including closed threads. Filter the first page in the same command and check pagination.
 
