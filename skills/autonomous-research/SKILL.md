@@ -5,6 +5,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
+**When reusing a lemma**, write its exact cutoff after substitution, including strict inequalities. Test the smallest input of the original problem against that cutoff. Keep any exceptions in the finite count and examples, even when they disappear in the limit.
+
 **When constructing or reviewing a witness**, replay each distinct rule on a small valid input, even in a short handoff. Show the intermediate objects and check legality. Name the object and index convention for each property that can change under a transformation. If an intermediate description is ambiguous or wrong, test the original output against the goal before replacing the construction. Identify which inference fails and whether the witness still works. Justify each identity in general.
 
 For a coverage guarantee, count unused placements after each step. If the best placements run out before the budget does, recompute what each remaining move adds. Substitute an extreme feasible allocation into the original count and compare it with the claimed guarantee. Distinguish the initial strategy from any repair.
