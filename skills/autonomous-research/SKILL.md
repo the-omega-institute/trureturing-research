@@ -9,7 +9,7 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 For a coverage guarantee, count unused placements after each step. If the best placements run out before the budget does, recompute what each remaining move adds. Substitute an extreme feasible allocation into the original count and compare it with the claimed guarantee. Distinguish the initial strategy from any repair.
 
-**When sharpening an estimate**, check the inputs between the start of the original problem and the start of the quoted bound. If only a few are missing, test the new formula there directly from the definition. Include the first failure or extend the proved range. When separate worst cases miss the target, check whether they can occur together. Try ordering the parameters or splitting at a threshold and using different bounds on the terms before recommending joint optimization.
+**When sharpening an estimate**, keep free parameters symbolic until you know which inequality would settle the test. If one choice fails, solve for the threshold and try an admissible choice across it. Recheck any dependence on the growing variable. Check small inputs outside the quoted bound directly from the definition. Include the first failure or extend the proved range. When separate worst cases miss the target, check whether they can occur together. Try ordering the parameters or splitting at a threshold before recommending joint optimization.
 
 **For an exploratory answer**, open with the question or test you chose. Show the calculation before announcing its outcome. End with the strongest result that survived, including every extra assumption in the same sentence. Keep proposed extensions as questions until proved.
 
@@ -58,7 +58,7 @@ Read [the discussion guide](references/discussion.md) before fetching a named is
 
 **When inferring a pattern from summaries**, try to construct two simple examples with the same observations and opposite verdicts. Settle the question before optimizing an extreme. After any adjustment, recheck all totals, endpoints and feasibility on the final examples. Separate what fits the summaries from what the original process generates.
 
-**Before reporting progress**, try deriving your conclusion directly from what is already known. Combine endpoint conditions without the path, or apply the existing bound to the proposed subset. Credit direct consequences and say what extra cases, if any, the new argument rules out. Choose a next test beyond that baseline.
+**Before reporting progress**, check whether the original example already meets the new constraints. Compare each factor in the objective before calling it invariant. Combine endpoint conditions without the path, or apply the existing bound to the proposed subset. Credit direct consequences and say what extra cases, if any, the new argument rules out. Choose a next test beyond that baseline.
 
 **When bounding a gap across a threshold**, estimate how far each side must lie from it. For two probability laws, try moving the cutoff in both directions using the likelihood ratio. Account for exceptional mass and sample size before combining the margins. Check whether the resulting gap stays positive in the requested units.
 
