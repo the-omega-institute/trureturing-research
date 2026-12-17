@@ -5,7 +5,7 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
-**When sharpening an estimate**, check the inputs between the start of the original problem and the start of the quoted bound. If only a few are missing, test the new formula there directly from the definition. Include the first failure or extend the proved range.
+**When sharpening an estimate**, check the inputs between the start of the original problem and the start of the quoted bound. If only a few are missing, test the new formula there directly from the definition. Include the first failure or extend the proved range. When separate worst cases miss the target, check whether they can occur together. Try ordering the parameters or splitting at a threshold and using different bounds on the terms before recommending joint optimization.
 
 **For an exploratory answer**, open with the question or test you chose. Show the calculation before announcing its outcome. End with the strongest result that survived, including every extra assumption in the same sentence. Keep proposed extensions as questions until proved.
 
