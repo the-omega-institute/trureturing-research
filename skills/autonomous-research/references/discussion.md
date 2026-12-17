@@ -11,7 +11,34 @@ curl -qfsS -w '%{stderr}Link: %header{link}\n' "$url" | jq -er "$filter"
 
 Check exit status and output for each read. Count failed attempts. A failed request, missing output or malformed page leaves coverage unknown. Only a successful empty array shows an empty page. Avoid opening `/dev/stderr` as a file under capture.
 
-Use the following filter for comments. Put known numeric comment IDs in `$ids` on every page. Replace `"."` with distinctive phrases or values. Keep the last reply, the last two opening matches and known IDs. For each, include the first two and last two replies citing it. The index gives ID, author, selected IDs cited, display status, original length and opening.
+**Under an output cap**, first count distinct IDs and match the full bodies for the requested terms, corrections and references to matched IDs. Print a compact index of hits. Reserve space for the original assumptions, verdicts and amendments. Select whole paragraphs with their comment IDs and mark gaps. Keep wording and mathematical notation intact, including signs, spacing and delimiters. If the proof cannot fit, attribute the reported result and name the unchecked steps.
+
+For a local snapshot with two reads, use this index first. Replace TOPIC with distinctive phrases. The first line counts rows, distinct IDs and direct matches. The following lines include replies citing those matches. Check intervening corrections and references across pages separately. Count failed invocations and avoid trailing commands that mask jq errors.
+
+```sh
+jq -er --arg re 'TOPIC' '
+  if type != "array" then error("expected a comments page") else . end |
+  (map(select(.body | test($re;"i")) | .id) | unique) as $hits |
+  ([length,(map(.id)|unique|length),($hits|length)] | @tsv),
+  (.[] | .id as $id |
+    [.body | scan("#issuecomment-[0-9]+") | ltrimstr("#issuecomment-") |
+      tonumber | select(. as $ref | $hits | index($ref) != null)] as $refs |
+    select(($hits | index($id)) != null or ($refs|length)>0) |
+    [$id,($refs|unique|join(",")),(.body|length),.body[:60]] | @tsv)' comments.json
+```
+
+On the second read, replace the IDs, terms and character cap below. Use numbered paragraphs to see gaps. Skip oversized passages whole. Do not slice the final output. A missing ID may mean no paragraph fit. If only one read remains, include relevant excerpts in that read.
+
+```sh
+jq -er --argjson ids '[ID1,ID2]' --arg re 'TOPIC|correction' --argjson cap 8000 '
+  reduce (.[] | select(.id as $i | $ids | index($i) != null) |
+    .id as $id | .body | split("\n\n") | length as $n | to_entries[] |
+    select(.key == 0 or (.value | test($re;"i"))) |
+    "\($id) [\(.key+1)/\($n)]\n\(.value)\n") as $p
+    ("excerpts\n"; if (length + ($p|length)) < $cap then . + $p else . end)' comments.json
+```
+
+For the standard comments GET, use the following filter. Put known numeric comment IDs in `$ids` on every page. Replace `"."` with distinctive phrases or values. Keep the last reply, the last two opening matches and known IDs. For each, include the first two and last two replies citing it. The index gives ID, author, selected IDs cited, display status, original length and opening.
 
 ```sh
 filter='
