@@ -5,6 +5,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
+**When sharpening an estimate**, check the inputs between the start of the original problem and the start of the quoted bound. If only a few are missing, test the new formula there directly from the definition. Include the first failure or extend the proved range.
+
 **For an exploratory answer**, open with the question or test you chose. Show the calculation before announcing its outcome. End with the strongest result that survived, including every extra assumption in the same sentence. Keep proposed extensions as questions until proved.
 
 **When recommending a direction**, reserve room for one test of the proposed next case, even in a short closing suggestion. After a reduction, pick a surviving case and apply the original constraint to it. After an exclusion or a prior solution, try the first case beyond its scope. If the method fails, test a decisive step of its replacement on that case. Report what the test decides and what still needs proof. Keep the opening claim within that scope.
