@@ -52,24 +52,7 @@ Read only the relevant guide before each kind of lookup.
 
 ## Resume a discussion
 
-**To resume a named issue here**, start with `gh api repos/the-omega-institute/trureturing-research/issues/NUMBER --jq '.html_url,.state,.title,.body,.comments'` and run the filtered comments command immediately below. The repository list mixes issues with PRs and can miss older threads. Use the issue-only index for related work and duplicate checks.
-
-**Index replies on the first read** even with zero reported comments. Run this bounded `--jq` on the comments GET. Only put known GitHub comment IDs in `$ids` on every page. Use distinctive phrases or mathematical values in place of ".". Keep the last reply on each page even if its opening misses the pattern, plus the last two opening matches. For each selected ID, the index shows which replies cite it and the first two and last two get excerpts. Check intervening references for corrections. Flag unread evidence.
-
-```sh
-gh api -i 'repos/OWNER/REPO/issues/NUMBER/comments?per_page=100' --jq '
-  [] as $ids |
-  ($ids + (.[-1:] | map(.id)) + (map(select(.body[:240] | test(".";"i")) | .id) | .[-2:]) | unique) as $keep |
-  map(.refs = [.body | scan("#issuecomment-[0-9]+") | ltrimstr("#issuecomment-") |
-    tonumber | select(. as $id | $keep | index($id) != null)]) |
-  ([length,(map(.id)|unique|length)] | @tsv),
-  (.[] | [.id,.user.login,.body[:48],(.refs | join(","))] | @tsv),
-  ([ $keep[] as $id | map(select(.refs | index($id) != null)) | (.[:2] + .[-2:])[] ] as $links |
-    (map(select(.id as $id | $keep | index($id) != null)) + $links | unique_by(.id))[] |
-    .html_url, (.body | length), .body[:3000])'
-```
-
-Compare distinct IDs across pages with the issue count. Check for truncated output before claiming full index coverage. Follow `rel="last"` for the latest evidence and work backward as needed. Check clipped replies and cited earlier arguments before relying on them. Report any unread evidence separately from index coverage.
+Read [the discussion guide](references/discussion.md) before fetching a named issue or source replies. Apply its filter on the first comments GET. Check request success and distinguish indexed replies from full reads.
 
 ## Compare approaches
 

@@ -1,6 +1,6 @@
 # Find related issues
 
-**Anonymous scouting.** Keep the same filters for curl. Apply exclusions before selecting the first two leads. Pipe each response directly into the corresponding jq filter in the same shell command, including the [reply index](../SKILL.md#resume-a-discussion). Printing raw JSON can truncate the evidence and cost another read.
+**Anonymous scouting.** Keep the same filters for curl. Apply exclusions before selecting the first two leads. Pipe each response directly into the corresponding jq filter in the same shell command, including the [reply index](discussion.md). Printing raw JSON can truncate the evidence and cost another read.
 
 ```sh
 set -o pipefail
