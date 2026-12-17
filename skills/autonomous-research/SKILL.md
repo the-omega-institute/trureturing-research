@@ -5,7 +5,7 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 # Run a research round
 
-**When recommending a direction**, test the proposed first case with the proposed method. This applies to a replacement after finding a prior solution, even in a short scout. Choose a case that survives earlier results and your new exclusions. If the old method fails, try a decisive step of its replacement on that case. Explain what the test decides.
+**When recommending a direction**, reserve room for one test of the proposed next case, even in a short closing suggestion. After a reduction, pick a surviving case and apply the original constraint to it. After an exclusion or a prior solution, try the first case beyond its scope. If the method fails, test a decisive step of its replacement on that case. Report what the test decides and what still needs proof. Keep the opening claim within that scope.
 
 **For an intermediate claim**, even after both routes fail, give a concrete first test. A request to prove a uniform result for arbitrarily large finite instances can already require solving the problem. State what stays fixed, which witnesses must coexist and whether the proposed result implies the goal or conversely. Label a sufficient condition explicitly. Justify any claim of greater strength. Try a construction outside the failed family or a counterexample.
 
