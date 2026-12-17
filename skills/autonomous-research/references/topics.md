@@ -15,7 +15,7 @@ Check the selected topic's opening and replies before proposing work. Compare co
 
 - For Lean4Human lists, use `jq '{nextBefore, problems: [.problems[] | {problemId,title,status}]}'` on the first read. Use the returned `problemId` for each shortlisted detail request. Save title searches for related work. For a supplied ID, read `GET /api/v1/problems/{problemId}` first.
 
-**For a Lean4Human scout**, when starting from a topic PR or issue URL, use the entire `L4H-...` repository name including its descriptive suffix as `problemId`. Read problem detail once with `jq '{problemId,status,statement,target,repository,acceptedSolution,references}'`. Match the returned ID before using the receipt. An unproved topic can have a settled subproblem. Check the returned repository and relevant replies before the admission audit or broader literature. Credit any resolution and separate it from formal acceptance.
+**For a Lean4Human scout**, when starting from a topic PR or issue URL, use the entire `L4H-...` repository name including its descriptive suffix as `problemId`. Read problem detail once with `jq '{problemId,status,statement,target,repository,acceptedSolution,inscription,references}'`. Match the returned ID before using the receipt. Match the inscription's verdict and PR number to the status and accepted PR before citing its tested commit and run. If absent or ambiguous, flag the gap. An unproved topic can have a settled subproblem. Check the returned repository and relevant replies before the admission audit or broader literature. Credit any resolution and separate it from formal acceptance.
 
 **For any source topic repository**, check issues and PRs together, including closed threads. Filter the first page in the same command and check pagination.
 
@@ -37,13 +37,19 @@ For a matching open PR, reserve two reads before broader searches. Get `pulls/{n
 **Tracing an imported Lean result with one source read left.** A merge diff can omit files. For a public GitHub topic, set `url` to `https://codeload.github.com/OWNER/REPO/tar.gz/MERGE_SHA` at the accepted revision. Filter the archive before printing. With Ruby available, replace `TERM` below with a distinctive declaration pattern. This reads source without unpacking or executing it.
 
 ```sh
-curl -qfsS "$url" | ruby -rzlib -rrubygems/package -e '
+curl -qfsS "$url" | ruby -rdigest -rzlib -rrubygems/package -e '
 Gem::Package::TarReader.new(Zlib::GzipReader.new(STDIN)) do |tar|
   tar.each do |f|
     path = f.full_name.split("/", 2).last
     next unless f.file? && path.match?(%r{\Alean/(proofs|targets)/.*\.lean\z})
-    lines = f.read.lines
+    data = f.read.to_s
+    if data.empty?
+      warn "Empty file #{path}"
+      next
+    end
     entry = path.match?(%r{\Alean/(proofs|targets)/[^/]+/(Solution|Target)\.lean\z})
+    puts "#{path} #{Digest::SHA256.hexdigest(data)}" if entry
+    lines = data.lines
     last = nil
     lines.each_with_index do |line, i|
       last = i + 8 if line.match?(/TERM/i)
