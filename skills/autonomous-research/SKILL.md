@@ -7,6 +7,8 @@ description: Scout and investigate mathematical questions in the-omega-institute
 
 **When constructing or reviewing a witness**, replay each distinct rule on a small valid input, even in a short handoff. Show the intermediate objects and check legality. Name the object and index convention for each property that can change under a transformation. If an intermediate description is ambiguous or wrong, test the original output against the goal before replacing the construction. Identify which inference fails and whether the witness still works. Justify each identity in general.
 
+For a coverage guarantee, count unused placements after each step. If the best placements run out before the budget does, recompute what each remaining move adds. Substitute an extreme feasible allocation into the original count and compare it with the claimed guarantee. Distinguish the initial strategy from any repair.
+
 **When sharpening an estimate**, check the inputs between the start of the original problem and the start of the quoted bound. If only a few are missing, test the new formula there directly from the definition. Include the first failure or extend the proved range. When separate worst cases miss the target, check whether they can occur together. Try ordering the parameters or splitting at a threshold and using different bounds on the terms before recommending joint optimization.
 
 **For an exploratory answer**, open with the question or test you chose. Show the calculation before announcing its outcome. End with the strongest result that survived, including every extra assumption in the same sentence. Keep proposed extensions as questions until proved.
