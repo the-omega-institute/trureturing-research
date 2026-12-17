@@ -142,6 +142,8 @@ Keep the original target in view. If a conjecture narrows the possible range of 
 
 ## Test and revise
 
+- Before passing from a sampled average to an integral, bound the contribution of the closest grid points to any singularity. State which parameters stay fixed. For a joint limit, test cross terms under the actual weights, including parameters that grow together with fixed difference. If a test fails, withdraw the failed inference and justify the replacement.
+
 Specify the claim, competing baseline and a falsifying observation before the experiment. Use the original observable, units, rounding and input constraints. Separate observations, deductions and conjectures.
 
 Record versions, ranges, initial conditions and relevant seeds. Keep reusable evidence in the existing discussion or link a durable artifact. Use Rust for new verification machinery.
