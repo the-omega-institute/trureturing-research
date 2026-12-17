@@ -1,5 +1,7 @@
 # Find related issues
 
+**When asked whether to open an issue**, separate what earlier work settles from why the remaining question merits its own thread. For a nearby case, say what either outcome would change beyond extending a table. If no independent payoff is clear, suggest a test in the existing discussion. Keep the recommendation provisional when coverage is incomplete.
+
 **Anonymous scouting.** Keep the same filters for curl. Apply exclusions before selecting the first two leads. Pipe each response directly into the corresponding jq filter in the same shell command, including the [reply index](discussion.md). Printing raw JSON can truncate the evidence and cost another read.
 
 ```sh
