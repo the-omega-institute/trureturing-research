@@ -13,18 +13,23 @@ Check exit status and output for each read. Count failed attempts. A failed requ
 
 **Under an output cap**, first count distinct IDs and match the full bodies for the requested terms, corrections and references to matched IDs. Print a compact index of hits. Reserve space for the original assumptions, verdicts and amendments. Select whole paragraphs with their comment IDs and mark gaps. Keep wording and mathematical notation intact, including signs, spacing and delimiters. If the proof cannot fit, attribute the reported result and name the unchecked steps.
 
-For a local snapshot with two reads, use this index first. Replace TOPIC with distinctive phrases. The first line counts rows, distinct IDs and direct matches. The following lines include replies citing those matches. Check intervening corrections and references across pages separately. Count failed invocations and avoid trailing commands that mask jq errors.
+For a local snapshot with two reads, replace TOPIC with distinctive phrases. To start from one known comment instead, replace the test inside `select` for `$hits` with `.id == NUMBER`. The header counts rows, distinct IDs, direct hits and total linked IDs including hits. Follow replies citing those hits and replies citing those replies until no new IDs appear. Each row lists its links within that set. Check relevance, unlinked corrections and missing pages separately. Count failed invocations and avoid trailing commands that mask jq errors.
 
 ```sh
 jq -er --arg re 'TOPIC' '
   if type != "array" then error("expected a comments page") else . end |
   (map(select(.body | test($re;"i")) | .id) | unique) as $hits |
-  ([length,(map(.id)|unique|length),($hits|length)] | @tsv),
-  (.[] | .id as $id |
-    [.body | scan("#issuecomment-[0-9]+") | ltrimstr("#issuecomment-") |
-      tonumber | select(. as $ref | $hits | index($ref) != null)] as $refs |
-    select(($hits | index($id)) != null or ($refs|length)>0) |
-    [$id,($refs|unique|join(",")),(.body|length),.body[:60]] | @tsv)' comments.json
+  map(.refs = ([.body | scan("#issuecomment-[0-9]+") |
+    ltrimstr("#issuecomment-") | tonumber] | unique)) as $rows |
+  def links($ids): [.refs[] | select(. as $r | $ids | index($r) != null)];
+  def follow:
+    . as $seen |
+    ($seen + [$rows[] | select(links($seen) | length > 0) | .id] | unique) |
+    if . == $seen then . else follow end;
+  ($hits | follow) as $all |
+  ([length,(map(.id)|unique|length),($hits|length),($all|length)] | @tsv),
+  ($rows[] | select(.id as $id | $all | index($id) != null) |
+    [.id,(links($all)|join(",")),(.body|length),.body[:60]] | @tsv)' comments.json
 ```
 
 On the second read, replace the IDs, terms and character cap below. Use numbered paragraphs to see gaps. Skip oversized passages whole. Do not slice the final output. A missing ID may mean no paragraph fit. If only one read remains, include relevant excerpts in that read.
