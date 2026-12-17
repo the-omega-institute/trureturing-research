@@ -1,5 +1,7 @@
 # Check topic discussions and proof sources
 
+**Before attributing a result to a frozen Lean4Human target**, compare the SHA-256 of the exact source bytes with `target.digest` when supplied, even offline and even if the local statement agrees. For example, run `shasum -a 256 Target.lean` before filtering. On mismatch, check `target.sourcePath` at `target.baselineSha` within the allowed reads. If unresolved, report the discrepancy, limit the argument to the supplied version and leave the registered claim open. A digest match establishes byte identity only.
+
 **For recent Lean4Human discussions**, start with public issues and PRs ordered by update time. The proved list omits unproved topics. For a named direction, keep the GitHub query broad and filter the first page locally before printing. Replace the pattern with distinctive stems that also match joined words in repository names. The discussion may use another language. For an undirected sample, omit the select step and request 12 rows.
 
 ```sh
