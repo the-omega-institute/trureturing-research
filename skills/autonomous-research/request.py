@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+from itertools import chain
 
 ORG = "the-omega-institute"
 RESEARCH = f"{ORG}/trureturing-research"
@@ -39,11 +40,33 @@ def existing(number, source, title, distinct_from):
                          "\n".join(related.values()))
 
 
+def link_back(number, url):
+    """Reconcile the whole Research thread before writing, including on retry."""
+    path = f"repos/{RESEARCH}/issues/{number}"
+    thread = json.loads(gh("api", path))
+    pages = json.loads(gh("api", f"{path}/comments?per_page=100", "--paginate", "--slurp"))
+    for item in chain([thread], *pages):
+        if re.search(re.escape(url) + r"(?!\d)", item["body"] or ""):
+            return item["html_url"]
+
+    body = f"The formalization request and acceptance criteria are in {url}."
+    written = gh("issue", "comment", thread["html_url"], "--body-file", "-", body=body)
+    match = re.fullmatch(re.escape(thread["html_url"]) + r"#issuecomment-(\d+)", written)
+    if not match:
+        raise SystemExit("Unclear backlink. Inspect the Research thread before retrying.")
+    comment = json.loads(gh("api", f"repos/{RESEARCH}/issues/comments/{match[1]}"))
+    if comment["html_url"] != written or comment["body"].strip() != body:
+        raise SystemExit("Backlink readback differed. Inspect the Research thread.")
+    return written
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", help="Research issue or proof comment permalink")
     parser.add_argument("title")
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--link-back", action="store_true",
+                        help="With --publish, link the verified request from Research once")
     parser.add_argument("--distinct-from", type=int, action="append", default=[],
                         help="Reviewed different target in the same thread (Requests number)")
     args = parser.parse_args()
@@ -73,6 +96,8 @@ def main():
             issue["body"].replace("\r\n", "\n").strip() != body):
         raise SystemExit("Review the linked request and compare its statement before continuing.")
     print(issue["state"], issue["title"])
+    if args.link_back:
+        print("Research", link_back(number, url))
 
 
 if __name__ == "__main__":
