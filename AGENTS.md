@@ -12,4 +12,4 @@ For an independent check of a scout's proposed step, give a fresh reader the ass
 
 > Read skills/autonomous-research/SKILL.md. Check this step independently by hand using only the supplied facts. No external lookups, setup, writes, builds or delegation. Try to break the step at a boundary or when two choices coincide. If it fails, test a repair under the same assumptions. State what follows and what remains open. Avoid claims of novelty.
 
-Keep source attribution, permissions and verification status explicit. Research here does not start Lean4Human Auto or dispatch downstream work.
+Keep source attribution, permissions and verification status explicit. In an authorized delivery goal the research skill owns discovery and filing formalization issues in trureturing-requests. Keep Lean4Human Auto, assignment and implementation separate.
