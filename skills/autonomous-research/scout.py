@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 
 ORG = "the-omega-institute"
 BOOKS = f"repos/{ORG}/trureturing-books"
-DEFAULTS = ["automata", "computability", "communication complexity", "circuit"]
+DEFAULTS = ["automata", "computability", "communication complexity", "circuit", "NP-complete"]
 NUMBERS = dict(zip("zero one two three four five six seven eight nine ten".split(),
                    map(str, range(11))))
 
@@ -73,9 +73,19 @@ def scan(name, rows, terms=None, **metadata):
 def problems(status, term="", stems=None):
     query = urlencode(dict(status=status, q=term, limit=50))
     data = get("https://lean4human.org/api/v1/problems?" + query)
-    rows = [[p["problemId"], p["status"], p["publishedAt"], p["title"]]
-            for p in data["problems"]]
-    scan("Lean4Human " + (term or status), rows, stems, nextBefore=data.get("nextBefore"))
+    rows, literature = [], {}
+    for p in data["problems"]:
+        pid, title = p["problemId"], p["title"]
+        if stems and not any(t.casefold() in title.casefold() for t in stems):
+            continue
+        rows.append([pid, p["status"], p["publishedAt"], title])
+        # Keep formal status separate from what the cited source knew at its date.
+        source = p.get("literature") or {}
+        literature[pid] = {k: source[k] for k in ("roles", "openAsOf", "originalAuthors")
+                           if k in source}
+    print(json.dumps(dict(feed="Lean4Human " + (term or status), sampled=len(data["problems"]),
+                          hits=rows, literature=literature, nextBefore=data.get("nextBefore")),
+                     ensure_ascii=False))
 
 
 def books(stems, terms):
