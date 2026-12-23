@@ -78,12 +78,28 @@ def problems(status, term="", stems=None):
     scan("Lean4Human " + (term or status), rows, stems, nextBefore=data.get("nextBefore"))
 
 
-def books(terms):
+def books(stems, terms):
     sha = get(BOOKS + "/commits/HEAD")["sha"]
     tree = get(f"{BOOKS}/git/trees/{sha}?recursive=1")
-    paths = [[x["path"]] for x in tree["tree"] if x["path"].endswith(".md")]
-    scan("Books", paths, [t.replace(" ", "-") for t in terms], sha=sha,
+    files = {x["path"]: x["sha"] for x in tree["tree"] if x["path"].endswith(".md")}
+    scan("Books", [[p] for p in files], [t.replace(" ", "-") for t in stems], sha=sha,
          truncated=tree["truncated"])
+    # Code search uses an asynchronous index of the default branch. Only
+    # present hits whose blob is also in the pinned Books tree.
+    failed = False
+    for term in dict.fromkeys(terms):
+        query = f'repo:{ORG}/trureturing-books path:books extension:md in:file "{term}"'
+        try:
+            data = get("search/code?" + urlencode(dict(q=query, per_page=30)))
+            items = data["items"]
+            hits = [[x["path"]] for x in items if files.get(x["path"]) == x["sha"]]
+            scan("Books text " + term, hits, sha=sha, indexedHits=data["total_count"],
+                 unverified=len(items) - len(hits), incomplete=data["incomplete_results"],
+                 truncated=tree["truncated"] or len(items) < data["total_count"])
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
+            print(json.dumps(dict(failed="Books text", term=term, sha=sha, error=str(err))))
+            failed = True
+    return failed
 
 
 def papers(category):
@@ -144,14 +160,15 @@ def main():
     print(json.dumps(dict(utc=datetime.now(timezone.utc).isoformat(), terms=terms)))
     feeds = [(problems, (s, "", stems)) for s in ("proved", "disproved")]
     feeds += [(problems, ("all", t)) for t in terms]
-    feeds += [(books, (stems,)), (threads, ("org:lean4human is:public comments:>0", stems))]
+    feeds += [(books, (stems, terms)), (threads, ("org:lean4human is:public comments:>0", stems))]
     feeds += [(threads, (f"repo:{ORG}/trureturing-{repo} is:issue", stems))
               for repo in ("research", "requests")]
     feeds += [(papers, (c,)) for c in ("cs.CC", "cs.FL", "cs.LO", "cs.DS")]
     failed = False
     for fn, params in feeds:
         try:
-            fn(*params)
+            if fn(*params):
+                failed = True
         except (OSError, subprocess.SubprocessError, ValueError, KeyError, ET.ParseError) as err:
             print(json.dumps(dict(failed=fn.__name__, args=params, error=str(err))))
             failed = True
