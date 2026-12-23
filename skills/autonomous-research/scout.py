@@ -123,17 +123,38 @@ def papers(category):
     scan(category, rows)
 
 
+def handoff_links(references):
+    """Distinguish a citation of prior work from a two-way issue link."""
+    comments = get(f"repos/{ORG}/trureturing-research/issues/comments?"
+                   "sort=updated&direction=desc&per_page=100")
+    replies = {}
+    for comment in comments:
+        thread = comment["html_url"].split("#")[0]
+        for url in re.findall(rf"https://github\.com/{ORG}/trureturing-requests/issues/\d+",
+                              comment["body"] or ""):
+            replies.setdefault((thread, url), comment["html_url"])
+    paired, citations = [], []
+    for source, target, state in references:
+        reply = replies.get((source.split("#")[0], target))
+        if reply:
+            paired.append([source, target, state, reply])
+        else:
+            citations.append([source, target, state])
+    return dict(handoffs=paired, citations=citations, researchCommentsSampled=len(comments))
+
+
 def threads(query, terms):
     params = urlencode(dict(q=query, sort="updated", order="desc", per_page=100))
     data = get("search/issues?" + params)
-    rows, handoffs = [], []
+    rows, references = [], []
     for x in data["items"]:
         body = x["body"] or ""
         url = x["html_url"]
         if f"/{ORG}/trureturing-requests/issues/" in url:
             for source in sorted(set(re.findall(
-                    rf"https://github\.com/{ORG}/trureturing-research/issues/\d+", body))):
-                handoffs.append([source, url, x["state"]])
+                    rf"https://github\.com/{ORG}/trureturing-research/issues/\d+"
+                    r"(?:#issuecomment-\d+)?", body))):
+                references.append([source, url, x["state"]])
         # "turing" occurs in every trureturing link. Keep broad stems for titles
         # and Lean4Human repository names, use specific phrases in prose.
         title = x["title"]
@@ -147,9 +168,18 @@ def threads(query, terms):
                           and term.casefold() in prose.casefold()), None)
         if match:
             rows.append([url, x["updated_at"], x["state"], match, x["title"]])
+    links = dict(handoffs=[])
+    failed = False
+    if references:
+        try:
+            links = handoff_links(references)
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
+            links.update(citations=references, backlinkError=str(err))
+            failed = True
     print(json.dumps(dict(feed=query, sampled=len(data["items"]), hits=rows,
-                          handoffs=handoffs, total=data["total_count"],
+                          total=data["total_count"], **links,
                           incomplete=data["incomplete_results"]), ensure_ascii=False))
+    return failed
 
 
 def main():

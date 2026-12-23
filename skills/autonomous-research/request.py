@@ -25,16 +25,23 @@ def existing(number, source, title, distinct_from):
     if hits["incomplete_results"] or hits["total_count"] != len(hits["items"]):
         raise SystemExit("Incomplete duplicate search. Inspect related requests manually.")
     recent = json.loads(gh("api", f"repos/{REQUESTS}/issues?state=all&per_page=100"))
-    related = {}
+    related, cited = {}, {}
     for item in recent + hits["items"]:
         if "pull_request" in item:
             continue
-        if (item["title"].casefold() == title.casefold() or
-                re.search(re.escape(source) + r"(?![\d#])", item["body"] or "")):
+        if item["title"].casefold() == title.casefold():
             return item["html_url"]
-        if any(n == number for n, _ in re.findall(SOURCE, item["body"] or "")):
+        body = item["body"] or ""
+        # A later request can cite this proof as prior work. Finish checking
+        # titles before falling back to a citation, even on a retry.
+        if re.search(re.escape(source) + r"(?![\d#])", body):
+            cited[item["number"]] = item["html_url"]
+        elif any(n == number for n, _ in re.findall(SOURCE, body)):
             if item["number"] not in distinct_from:
                 related[item["number"]] = item["html_url"]
+    if len(cited) == 1:
+        return next(iter(cited.values()))
+    related.update(cited)
     if related:
         raise SystemExit("Compare other targets from this thread before filing.\n" +
                          "\n".join(related.values()))
