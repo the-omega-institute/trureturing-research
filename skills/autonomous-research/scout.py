@@ -123,16 +123,28 @@ def papers(category):
     scan(category, rows)
 
 
-def handoff_links(references):
+def handoff_links(references, terms):
     """Distinguish a citation of prior work from a two-way issue link."""
     comments = get(f"repos/{ORG}/trureturing-research/issues/comments?"
                    "sort=updated&direction=desc&per_page=100")
-    replies = {}
+    replies, hits = {}, []
+    cited = {}
+    for source, target, _ in references:
+        cited.setdefault(source, []).append(target)
     for comment in comments:
-        thread = comment["html_url"].split("#")[0]
-        for url in re.findall(rf"https://github\.com/{ORG}/trureturing-requests/issues/\d+",
-                              comment["body"] or ""):
-            replies.setdefault((thread, url), comment["html_url"])
+        link = comment["html_url"]
+        thread = link.split("#")[0]
+        if not thread.startswith(f"https://github.com/{ORG}/trureturing-research/issues/"):
+            continue  # The repository comments endpoint also includes PR discussions.
+        body = comment["body"] or ""
+        targets = re.findall(rf"https://github\.com/{ORG}/trureturing-requests/issues/\d+", body)
+        for url in targets:
+            replies.setdefault((thread, url), link)
+        prose = re.sub(r"https?://\S+|trureturing", " ", body, flags=re.I)
+        match = next((t for t in terms if t.casefold() in prose.casefold()), None)
+        if match:
+            hits.append(dict(source=link, updated=comment["updated_at"], term=match,
+                             citedBy=cited.get(link, []), mentions=sorted(set(targets))))
     paired, citations = [], []
     for source, target, state in references:
         reply = replies.get((source.split("#")[0], target))
@@ -140,7 +152,8 @@ def handoff_links(references):
             paired.append([source, target, state, reply])
         else:
             citations.append([source, target, state])
-    return dict(handoffs=paired, citations=citations, researchCommentsSampled=len(comments))
+    return dict(handoffs=paired, citations=citations, researchCommentsSampled=len(comments),
+                researchReplies=hits)
 
 
 def threads(query, terms):
@@ -170,9 +183,9 @@ def threads(query, terms):
             rows.append([url, x["updated_at"], x["state"], match, x["title"]])
     links = dict(handoffs=[])
     failed = False
-    if references:
+    if query == f"repo:{ORG}/trureturing-requests is:issue":
         try:
-            links = handoff_links(references)
+            links = handoff_links(references, terms)
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
             links.update(citations=references, backlinkError=str(err))
             failed = True
