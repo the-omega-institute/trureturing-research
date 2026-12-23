@@ -1,6 +1,7 @@
 """Read-only discovery. Emit JSON lines with sample sizes, source pointers and gaps."""
 import argparse
 import json
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -56,8 +57,30 @@ def papers(category):
 def threads(query, terms):
     params = urlencode(dict(q=query, sort="updated", order="desc", per_page=100))
     data = get("search/issues?" + params)
-    rows = [[x["html_url"], x["updated_at"], x["title"]] for x in data["items"]]
-    scan(query, rows, terms, total=data["total_count"], incomplete=data["incomplete_results"])
+    rows, handoffs = [], []
+    for x in data["items"]:
+        body = x["body"] or ""
+        url = x["html_url"]
+        if f"/{ORG}/trureturing-requests/issues/" in url:
+            for source in sorted(set(re.findall(
+                    rf"https://github\.com/{ORG}/trureturing-research/issues/\d+", body))):
+                handoffs.append([source, url, x["state"]])
+        # "turing" occurs in every trureturing link. Keep broad stems for titles
+        # and Lean4Human repository names, use specific phrases in prose.
+        title = x["title"]
+        if "/lean4human/" in url:
+            title += " " + url
+        prose = re.sub(r"https?://\S+|trureturing", " ", body, flags=re.I)
+        match = next((term for term in terms if term.casefold() in title.casefold()), None)
+        if not match:
+            match = next((term for term in terms
+                          if term not in {"comput", "automat"}
+                          and term.casefold() in prose.casefold()), None)
+        if match:
+            rows.append([url, x["updated_at"], x["state"], match, x["title"]])
+    print(json.dumps(dict(feed=query, sampled=len(data["items"]), hits=rows,
+                          handoffs=handoffs, total=data["total_count"],
+                          incomplete=data["incomplete_results"]), ensure_ascii=False))
 
 
 def main():
@@ -66,7 +89,8 @@ def main():
     args = parser.parse_args()
     terms = args.term or DEFAULTS
     stems = terms if args.term else terms + ["comput", "automat", "turing", "period set",
-                                            "complexity", "algorithm", "rule 110"]
+                                            "complexity", "algorithm", "rule 110", "half-duplex",
+                                            "sorting", "cellular automaton", "finite-state"]
     print(json.dumps(dict(utc=datetime.now(timezone.utc).isoformat(), terms=terms)))
     feeds = [(problems, (s, "", stems)) for s in ("proved", "disproved")]
     feeds += [(problems, ("all", t)) for t in terms]
