@@ -31,7 +31,14 @@ def library(root, terms):
                                             "GIT_OPTIONAL_LOCKS": "0"})
 
     revision = git("rev-parse", "HEAD").strip()
-    wanted = words(" ".join(terms))
+    aliases = [words(term) for term in terms]
+    wanted = set().union(*aliases)
+    # A digit in 2RFA or BaseFour helps rank a match but is weak evidence
+    # on its own. Keep standalone number searches and identifiers like A057.
+    required = set()
+    for alias in aliases:
+        names = {w for w in alias if w.isalpha() and len(w) > 1}
+        required.update(names or alias)
     if not wanted:
         raise SystemExit("Supply a searchable name or number with --term.")
     for directory, suffix in (("D5", ".lean"), ("Problems", ".md")):
@@ -42,10 +49,10 @@ def library(root, terms):
         hits = []
         for path in paths:
             overlap = wanted & words(Path(path).stem)
-            if overlap:
+            if overlap & required:
                 hits.append([path, sorted(overlap)])
         hits.sort(key=lambda row: (-len(row[1]), row[0]))
-        scan(directory, hits[:30], sha=revision, query=sorted(wanted),
+        scan(directory, hits[:30], sha=revision, query=sorted(wanted), matchAny=sorted(required),
              indexed=len(paths), matched=len(hits), truncated=len(hits) > 30)
 
 
