@@ -1,9 +1,18 @@
 ---
 name: autonomous-research
-description: Scout and investigate mathematical questions in the-omega-institute/trureturing-research. Compare routes, test claims and continue existing research issues. Use for independent research, outside the Lean4Human community queue.
+description: Discover mathematical problems from Lean4Human, Books and recent papers, investigate them and file verified formalization targets in trureturing-requests when authorized. Covers theory of computation and follow-up on existing research.
 ---
 
 # Run a research round
+
+## Discover and deliver
+
+For an ongoing research pipeline, start each selection round from fresh evidence. An issue mentioned in the previous round is one candidate. Only an explicit single-issue assignment fixes the topic. Respect offline and read-only scopes. A bare invocation stays read-only.
+
+1. Sample newly proved and disproved Lean4Human results, active discussions, current Books chapters, recent papers and Research replies. For theory of computation run `python3 skills/autonomous-research/scout.py` from the repository root. Use repeated `--term` options for a different focus. Inspect the source behind each promising hit using the guides below. Report the window, failed feeds and coverage gaps. A list hit establishes neither an open problem nor a theorem.
+2. Compare at least two independent directions when available, including one outside the last thread. For each name the strongest known result, the exact missing conclusion, who would use it and what a successful proof changes. Check trureturing declarations and pending work first. Prefer a separation, improved bound, decision procedure, counterexample or resolution over another special case. For computation specify the model, encoding, resource measure, quantifiers and uniformity. Test whether a finite example survives growing input size. A fixed state table cannot alone establish an asymptotic speedup.
+3. Run a discriminating test and obtain independent review. Revisit a branch only if it advances the parent question or has a separate demonstrated use. If a subcase has no such implication, record its limit and switch. Treat a complete argument in replies as a possible delivery even when Research still says OPEN. Keep attribution and novelty separate from verification.
+4. **Own the Requests handoff** under an authorized delivery goal. Use the protocol below for every mature independent result. Continue scouting while formalization runs. Report each Requests URL or the specific missing proof or evidence. Never use issue count as a success criterion.
 
 **When reusing a lemma**, write its exact cutoff after substitution, including strict inequalities. Test the smallest input of the original problem against that cutoff. Keep any exceptions in the finite count and examples, even when they disappear in the limit.
 
@@ -31,7 +40,7 @@ For a coverage guarantee, count unused placements after each step. If the best p
 
 **Write the verdict last.** For an exclusion, derive the full range of each auxiliary variable from the original constraints. Check both endpoints, including zero, and fix parameters in an order that covers every case simultaneously. Before narrowing a question, justify each discarded case. Check all bounds on the same witness over the full parameter range. If a cited theorem gives a weaker bound, inspect its construction for a sharper estimate and cite the exact step or retain the gap. For a converse or classification, match every remaining case to a proved exclusion or construction. If any case is open, lead with the strongest established reduction and name the gap. Check the opening against the final inference even in a short reply. A feasible set of counts alone cannot witness existence.
 
-Work from public evidence and the user's scope. A bare invocation runs one read-only round. In a continuous goal, revisit pending tests and fresh evidence, then vary the source or method when a lead stalls. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments, private reviews, Requests, formalization delivery and downstream publishing to their owners.
+Work from public evidence and the user's scope. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments and private reviews to their owners. Filing a Requests issue does not authorize assignment, implementation or merging.
 
 **Under a compute limit**, run a small decisive case first in a separate command. Print and check its result before extending the range. Use elapsed time and scaling to decide what fits. Enforce the remaining budget with a deadline and report any unfinished range. For an expensive extension, try a single predicted value against a competing witness before a full scan.
 
@@ -108,7 +117,7 @@ Claim a computational cross-check only with both replays and the matching values
 
 Keep the original target in view. If a conjecture narrows the possible range of an optimizer or another unknown parameter, test the claim on the full proven range first. Check monotonicity and the least favorable endpoint. State what follows for the actual parameter before reporting a sharper result for a conjectured range.
 
-- Resume a named issue first. Read its question, prior attempts, latest discussion, linked evidence and related open and closed issues. Recheck the strongest usable result before projecting it to a new regime.
+- For an explicitly assigned issue, read its question, prior attempts, latest discussion, linked evidence and related open and closed issues. Recheck the strongest usable result before projecting it to a new regime.
 - When formal evidence matters, reserve reads for the linked proof files at the cited revisions. Match each declaration's hypotheses and conclusion to the step it supports. Identify any remaining argument needed to apply it. Distinguish what the thread reports, what you inspected in source and what a verification run established. If a file is unavailable, attribute the claim to the discussion and leave its precise scope unchecked.
 - Before extending a run, distinguish the cited stopping point, the cases it settles and the budget ceiling. Anchor the proposed range to its starting point and check for overlap. If the original and latest reports give different starts, compare both. Base the next unfinished case on confirmed coverage. If uncertain, give a conditional start and the lookup needed to settle it.
 - When continuing someone else's calculation, recover the definition of each index before using it. If the excerpt leaves endpoints undefined, say so and compare plausible conventions on the smallest case where they differ. In particular, a trigger and the event it causes may be one step apart.
@@ -165,7 +174,16 @@ For a new independently useful question, give a precise title, the missing step,
 
 In issue drafts, give each required outcome its own acceptance checkbox. Put alternative ways to settle the same question in one checkbox (prove the claim or give a verified counterexample). Describe optional experiments separately. Check that a complete solution by either route can satisfy the whole checklist.
 
-For an existing issue add material changes only, including useful negative results. Keep the original question open while only a subcase is solved. Do not turn partial results into downstream requests.
+For an existing issue add material changes only, including useful negative results. Keep the original question open while only a subcase is solved.
+
+## File a formalization request
+
+When the user authorizes the delivery pipeline, file the issue yourself once a precise, independently checked result has a public proof or reproducible certificate. Leave conjectures, isolated calculations and unresolved dependencies in Research. Bundle auxiliary lemmas around one useful conclusion. A standalone result must justify its value even if the parent remains open.
+
+- Search open and closed Research and Requests issues, trureturing declarations and PRs by source ID, synonyms and equivalent statements. Inspect matching threads and revisions. Reuse an existing target, link accepted work and identify any genuinely missing conclusion.
+- Include the public Research permalink, original sources and contributors, exact hypotheses and conclusion, why the result matters, proof route, reusable declarations, boundary tests and explicit Lean acceptance criteria. Preserve all assumptions. Separate conjectural extensions from the requested theorem.
+- Run `gh issue create -R the-omega-institute/trureturing-requests --title "$title" --body-file -` with the reviewed body on stdin. Read back the returned URL with `gh issue view "$url" --json url,state,title,body`. Reconcile uncertain writes before retrying. Link the verified request from the originating Research discussion when authorized. With read-only scope return the draft only.
+- On delivery compare the merged statement and acceptance evidence against the issue, then write back the PR and residual gap. A submitted request is pending until verified. Select the next problem from current evidence.
 
 Read back the destination, URL, state and body. After an uncertain write reconcile against the live thread before retrying. With missing permissions, incomplete duplicate checks or unavailable review, return the draft and the precise gap. Report the strongest verified result, failures and next test in the user's language.
 
