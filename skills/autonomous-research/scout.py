@@ -1,16 +1,52 @@
 """Read-only discovery. Emit JSON lines with sample sizes, source pointers and gaps."""
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from pathlib import Path
 from urllib.parse import urlencode
 
 ORG = "the-omega-institute"
 BOOKS = f"repos/{ORG}/trureturing-books"
 DEFAULTS = ["automata", "computability", "communication complexity", "circuit"]
+NUMBERS = dict(zip("zero one two three four five six seven eight nine ten".split(),
+                   map(str, range(11))))
+
+
+def words(text):
+    text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", text)
+    text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text)
+    return {NUMBERS.get(w, w) for w in re.findall(r"[a-z]+|\d+", text.casefold())}
+
+
+def library(root, terms):
+    """Look beyond paper IDs and cards. Only read names from the local Git tree."""
+    def git(*args):
+        return subprocess.check_output(["git", "-C", root, *args], text=True,
+                                       env={**os.environ, "GIT_NO_LAZY_FETCH": "1",
+                                            "GIT_OPTIONAL_LOCKS": "0"})
+
+    revision = git("rev-parse", "HEAD").strip()
+    wanted = words(" ".join(terms))
+    if not wanted:
+        raise SystemExit("Supply a searchable name or number with --term.")
+    for directory, suffix in (("D5", ".lean"), ("Problems", ".md")):
+        paths = git("ls-tree", "-rz", "--name-only", revision, "--", directory).split("\0")
+        paths = [p for p in paths if p.endswith(suffix)]
+        if not paths:
+            raise SystemExit(f"No tracked {directory} files at {revision}. Check --library.")
+        hits = []
+        for path in paths:
+            overlap = wanted & words(Path(path).stem)
+            if overlap:
+                hits.append([path, sorted(overlap)])
+        hits.sort(key=lambda row: (-len(row[1]), row[0]))
+        scan(directory, hits[:30], sha=revision, query=sorted(wanted),
+             indexed=len(paths), matched=len(hits), truncated=len(hits) > 30)
 
 
 def get(url, xml=False):
@@ -86,7 +122,14 @@ def threads(query, terms):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--term", action="append")
+    parser.add_argument("--library", metavar="CHECKOUT",
+                        help="Search local trureturing filenames for --term aliases instead of feeds")
     args = parser.parse_args()
+    if args.library:
+        if not args.term:
+            parser.error("--library requires --term")
+        library(args.library, args.term)
+        return 0
     terms = args.term or DEFAULTS
     stems = terms if args.term else terms + ["comput", "automat", "turing", "period set",
                                             "complexity", "algorithm", "rule 110", "half-duplex",
