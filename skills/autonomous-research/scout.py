@@ -106,17 +106,21 @@ def problems(status, term="", stems=None, subject="", *, seen, origins=None):
             continue
         # Supplement the original feeds without suppressing a record that
         # was sampled but filtered out by the title scan.
-        if subject and (pid in seen or pid in literature):
+        if pid in literature or (subject and pid in seen):
             continue
         rows.append([pid, p["status"], p["publishedAt"], title])
         # Keep formal status separate from what the cited source knew at its date.
         source = p.get("literature") or {}
         literature[pid] = {k: source[k] for k in ("roles", "openAsOf", "originalAuthors")
                            if k in source}
+        if (origins is not None and pid not in seen and p["status"] in ("proved", "disproved")
+                and source.get("openAsOf")):
+            # A keyword hit can suppress a later subject row or have no matching
+            # subject feed at all. Group these hits by their primary subject.
+            keys = p.get("subjectKeys") or []
+            group = subject or (keys[0] if keys else term or status)
+            origins.setdefault(group, []).append(pid)
     seen.update(literature)
-    if subject and origins is not None:
-        origins[subject] = [pid for pid, state, *_ in rows
-                            if state in ("proved", "disproved") and literature[pid].get("openAsOf")]
     label = "subject " + subject if subject else term or status
     print(json.dumps(dict(feed="Lean4Human " + label, sampled=len(data["problems"]),
                           hits=rows, literature=literature, nextBefore=data.get("nextBefore")),
@@ -226,7 +230,9 @@ def problem_sources(origins, mentions):
         hits, details, errors = [], {}, {}
         # Give less discussed sources a chance even when the newest results
         # have already generated requests. A citation alone settles no clause.
-        for pid in sorted(candidates, key=lambda p: p in mentions)[:3]:
+        # Dated IDs from several feeds arrive out of order. Prefer newer
+        # registrations within each group of mentioned or unmentioned IDs.
+        for pid in sorted(candidates, key=lambda p: (p not in mentions, p), reverse=True)[:3]:
             try:
                 if not L4H.fullmatch(pid):
                     raise ValueError("Invalid problem ID")
@@ -559,7 +565,7 @@ def main():
         try:
             context = {"mentions": mentions} if fn in (threads, papers) else {}
             if fn is problems:
-                context.update(seen=seen_problems, origins=origins)
+                context.update(seen=seen_problems, origins=None if args.term else origins)
             if fn(*params, **context):
                 failed = True
         except (OSError, subprocess.SubprocessError, ValueError, KeyError, ET.ParseError) as err:
