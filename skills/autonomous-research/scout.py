@@ -14,6 +14,8 @@ from urllib.parse import urlencode
 ORG = "the-omega-institute"
 BOOKS = f"repos/{ORG}/trureturing-books"
 DEFAULTS = ["automata", "computability", "communication complexity", "circuit", "NP-complete"]
+SUBJECTS = ("computational-complexity", "computability-theory", "algorithms",
+            "automata-theory", "cellular-automata", "theoretical-computer-science")
 NUMBERS = dict(zip("zero one two three four five six seven eight nine ten".split(),
                    map(str, range(11))))
 
@@ -93,20 +95,27 @@ def scan(name, rows, terms=None, **metadata):
                      ensure_ascii=False))
 
 
-def problems(status, term="", stems=None):
-    query = urlencode(dict(status=status, q=term, limit=50))
+def problems(status, term="", stems=None, subject="", *, seen):
+    selector = dict(subject=subject) if subject else dict(q=term)
+    query = urlencode(dict(status=status, limit=50, **selector))
     data = get("https://lean4human.org/api/v1/problems?" + query)
     rows, literature = [], {}
     for p in data["problems"]:
         pid, title = p["problemId"], p["title"]
         if stems and not any(t.casefold() in title.casefold() for t in stems):
             continue
+        # Supplement the original feeds without suppressing a record that
+        # was sampled but filtered out by the title scan.
+        if subject and (pid in seen or pid in literature):
+            continue
         rows.append([pid, p["status"], p["publishedAt"], title])
         # Keep formal status separate from what the cited source knew at its date.
         source = p.get("literature") or {}
         literature[pid] = {k: source[k] for k in ("roles", "openAsOf", "originalAuthors")
                            if k in source}
-    print(json.dumps(dict(feed="Lean4Human " + (term or status), sampled=len(data["problems"]),
+    seen.update(literature)
+    label = "subject " + subject if subject else term or status
+    print(json.dumps(dict(feed="Lean4Human " + label, sampled=len(data["problems"]),
                           hits=rows, literature=literature, nextBefore=data.get("nextBefore")),
                      ensure_ascii=False))
 
@@ -431,6 +440,8 @@ def main():
     print(json.dumps(dict(utc=datetime.now(timezone.utc).isoformat(), terms=terms)))
     feeds = [(problems, (s, "", stems)) for s in ("proved", "disproved")]
     feeds += [(problems, ("all", t)) for t in terms]
+    if not args.term:
+        feeds += [(problems, ("all", "", None, subject)) for subject in SUBJECTS]
     openings, mentions = [], {}
     feeds += [(books, (stems, terms)), (threads, ("org:lean4human is:public comments:>0", stems, openings))]
     feeds += [(threads, (f"repo:{ORG}/trureturing-{repo} is:issue", stems, openings))
@@ -438,6 +449,7 @@ def main():
     feeds += [(papers, (c,)) for c in ("cs.CC", "cs.FL", "cs.LO", "cs.DS")]
     failed = False
     requested_paper = False
+    seen_problems = set()
     for fn, params in feeds:
         if fn is papers:
             if requested_paper:
@@ -445,6 +457,8 @@ def main():
             requested_paper = True
         try:
             context = {"mentions": mentions} if fn in (threads, papers) else {}
+            if fn is problems:
+                context["seen"] = seen_problems
             if fn(*params, **context):
                 failed = True
         except (OSError, subprocess.SubprocessError, ValueError, KeyError, ET.ParseError) as err:
