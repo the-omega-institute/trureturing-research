@@ -160,6 +160,63 @@ def index_sources(mentions, url, text):
         mentions.setdefault(problem, set()).add(url)
 
 
+def origin_reference(item):
+    index = item["literature"]["origin"]["referenceIndex"]
+    if type(index) is not int or index < 0:
+        raise ValueError("Invalid origin reference index")
+    ref = item["references"][index]
+    if not ref["url"]:
+        raise ValueError("Missing origin URL")
+    return ref
+
+
+def nearby_questions(item, paper, mentions):
+    """Neighboring registrations can share a paper across different subjects."""
+    pid = item["problemId"]
+    authors = set(item["literature"].get("originalAuthors") or [])
+    result = dict(sampled={}, hits={}, errors={})
+    if not authors:
+        result["skipped"] = "No original authors"
+        return result
+    api = "https://lean4human.org/api/v1/problems"
+    candidates = set()
+    for side in ("before", "after"):
+        query = urlencode({"status": "unproved", "limit": 50, side: pid})
+        try:
+            rows = get(api + "?" + query)["problems"]
+            result["sampled"][side] = len(rows)
+            for row in rows:
+                other = row["problemId"]
+                names = (row.get("literature") or {}).get("originalAuthors") or []
+                if other != pid and authors.intersection(names):
+                    candidates.add(other)
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError,
+                AttributeError) as err:
+            result["errors"][side] = str(err)
+    result["candidates"] = len(candidates)
+    for other in sorted(candidates):
+        try:
+            if not L4H.fullmatch(other):
+                raise ValueError("Invalid problem ID")
+            problem = get(api + "/" + other)
+            if problem["problemId"] != other or problem["status"] != "unproved":
+                raise ValueError("Problem ID or status changed")
+            ref = origin_reference(problem)
+            match = ARXIV.search(ref["url"])
+            if not match or match[1] != paper:
+                continue
+            hit = dict(title=problem["title"], url=ref["url"], locator=ref.get("locator"),
+                       sampledProblemMentions=sorted(mentions.get(other, ())))
+            result["hits"][other] = hit
+            # An opening can contain a proof or a reduction before anyone replies.
+            items = get(f"repos/lean4human/{other}/issues?state=all&sort=updated&per_page=30")
+            hit["discussions"] = [[x["html_url"], x["state"], x["title"]] for x in items]
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError,
+                TypeError, AttributeError) as err:
+            result["errors"][other] = str(err)
+    return result
+
+
 def problem_sources(origins, mentions):
     """Locate the exact settled clause before looking for other questions in its source."""
     failed = False
@@ -176,13 +233,8 @@ def problem_sources(origins, mentions):
                 item = get("https://lean4human.org/api/v1/problems/" + pid)
                 if item["problemId"] != pid or item["status"] not in ("proved", "disproved"):
                     raise ValueError("Problem ID or status changed")
-                index = item["literature"]["origin"]["referenceIndex"]
-                if type(index) is not int or index < 0:
-                    raise ValueError("Invalid origin reference index")
-                ref = item["references"][index]
+                ref = origin_reference(item)
                 url = ref["url"]
-                if not url:
-                    raise ValueError("Missing origin URL")
                 paper = ARXIV.search(url)
                 solution = item.get("acceptedSolution") or {}
                 details[pid] = dict(acceptedPR=solution.get("pullRequestUrl"),
@@ -190,6 +242,10 @@ def problem_sources(origins, mentions):
                                     paper=paper[1] if paper else None,
                                     sampledPaperMentions=sorted(mentions.get(paper[1], ())) if paper else [])
                 hits.append([pid, item["status"], url, ref.get("locator")])
+                if paper:
+                    nearby = nearby_questions(item, paper[1], mentions)
+                    details[pid]["nearbyUnproved"] = nearby
+                    failed |= bool(nearby["errors"])
             except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError,
                     TypeError, AttributeError) as err:
                 errors[pid] = str(err)
