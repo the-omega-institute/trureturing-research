@@ -158,10 +158,11 @@ def review_order(review, paired, citations, hits):
     return order
 
 
-def handoff_links(references, terms, openings, mentions):
+def handoff_links(references, terms, openings, mentions, comments=None):
     """Distinguish a citation of prior work from a two-way issue link."""
-    comments = get(f"repos/{ORG}/trureturing-research/issues/comments?"
-                   "sort=updated&direction=desc&per_page=100")
+    if comments is None:
+        comments = get(f"repos/{ORG}/trureturing-research/issues/comments?"
+                       "sort=updated&direction=desc&per_page=100")
     replies, hits = {}, []
     topics = {url: term for url, _, _, term, _ in openings}
     cited = {}
@@ -207,6 +208,50 @@ def handoff_links(references, terms, openings, mentions):
                 reviewOrder=review_order(review, paired, citations, hits))
 
 
+def request_sources(item):
+    return sorted(set(re.findall(
+        rf"https://github\.com/{ORG}/trureturing-research/issues/\d+"
+        r"(?:#issuecomment-\d+)?", item["body"] or "")))
+
+
+def check_thread(number):
+    """Reconcile one candidate outside the two recent activity windows."""
+    path = f"repos/{ORG}/trureturing-research/issues/{number}"
+    opening = get(path)
+    url = opening["html_url"]
+    if "pull_request" in opening or url != f"https://github.com/{ORG}/trureturing-research/issues/{number}":
+        raise ValueError("Expected a Research issue.")
+    comments = {}
+    for offset in range(0, opening["comments"], 100):
+        page = get(f"{path}/comments?per_page=100&page={offset // 100 + 1}")
+        comments.update((c["html_url"], c) for c in page)
+    if len(comments) != opening["comments"]:
+        raise ValueError("Research reply count changed. Recheck this thread.")
+
+    query = f'repo:{ORG}/trureturing-requests is:issue in:body "trureturing-research/issues/{number}"'
+    found = {}
+    for page in range(1, 11):  # GitHub search exposes at most 1000 results.
+        params = urlencode(dict(q=query, per_page=100, page=page))
+        data = get("search/issues?" + params)
+        found.update((x["html_url"], x) for x in data["items"])
+        if data["incomplete_results"] or data["total_count"] > 1000:
+            raise ValueError("Incomplete Requests index. Check on GitHub before filing.")
+        if len(found) == data["total_count"]:
+            break
+        if len(data["items"]) < 100:
+            raise ValueError("Requests index changed. Recheck this thread.")
+    else:
+        raise ValueError("Incomplete Requests pagination.")
+    # Reconcile fresh writes before the search index catches up.
+    recent = get(f"repos/{ORG}/trureturing-requests/issues?state=all&per_page=100")
+    found.update((x["html_url"], x) for x in recent if "pull_request" not in x)
+    refs = [[s, target, x["state"]] for target, x in found.items()
+            for s in request_sources(x) if s.split("#")[0] == url]
+    rows = [[url, opening["updated_at"], opening["state"], "thread", opening["title"]]]
+    links = handoff_links(refs, [], rows, {}, list(comments.values()))
+    scan("Research thread", rows, requests={t: found[t]["title"] for _, t, _ in refs}, **links)
+
+
 def threads(query, terms, openings, mentions):
     params = urlencode(dict(q=query, sort="updated", order="desc", per_page=100))
     data = get("search/issues?" + params)
@@ -217,9 +262,7 @@ def threads(query, terms, openings, mentions):
         if url.startswith(f"https://github.com/{ORG}/trureturing-"):
             index_sources(mentions, url, x["title"] + "\n" + body)
         if f"/{ORG}/trureturing-requests/issues/" in url:
-            for source in sorted(set(re.findall(
-                    rf"https://github\.com/{ORG}/trureturing-research/issues/\d+"
-                    r"(?:#issuecomment-\d+)?", body))):
+            for source in request_sources(x):
                 references.append([source, url, x["state"]])
         # "turing" occurs in every trureturing link. Keep broad stems for titles
         # and Lean4Human repository names, use specific phrases in prose.
@@ -258,9 +301,20 @@ def threads(query, terms, openings, mentions):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--term", action="append")
+    parser.add_argument("--thread", type=int, metavar="NUMBER",
+                        help="Check all replies and indexed Requests for one Research issue")
     parser.add_argument("--library", metavar="CHECKOUT",
                         help="Search local trureturing filenames for --term aliases instead of feeds")
     args = parser.parse_args()
+    if args.thread is not None:
+        if args.thread < 1 or args.term or args.library:
+            parser.error("Use --thread with a positive Research issue number on its own.")
+        try:
+            check_thread(args.thread)
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
+            print(json.dumps(dict(failed="Research thread", number=args.thread, error=str(err))))
+            return 1
+        return 0
     if args.library:
         if not args.term:
             parser.error("--library requires --term")
