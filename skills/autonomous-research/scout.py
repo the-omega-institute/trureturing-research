@@ -115,11 +115,14 @@ def books(stems, terms):
 
 ARXIV = re.compile(r"\b(?:arxiv\.org/(?:abs|pdf|html)/|arxiv:\s*)(\d{4}\.\d{4,5})(?:v\d+)?\b",
                    re.I)
+L4H = re.compile(r"(?<![A-Za-z0-9_-])L4H-\d{8}-\d{6}-[A-Za-z0-9_-]+")
 
 
-def index_papers(mentions, url, text):
+def index_sources(mentions, url, text):
     for paper in ARXIV.findall(text):
         mentions.setdefault(paper, set()).add(url)
+    for problem in L4H.findall(text):
+        mentions.setdefault(problem, set()).add(url)
 
 
 def papers(category, mentions):
@@ -170,7 +173,7 @@ def handoff_links(references, terms, openings, mentions):
         if not thread.startswith(f"https://github.com/{ORG}/trureturing-research/issues/"):
             continue  # The repository comments endpoint also includes PR discussions.
         body = comment["body"] or ""
-        index_papers(mentions, link, body)
+        index_sources(mentions, link, body)
         targets = re.findall(rf"https://github\.com/{ORG}/trureturing-requests/issues/\d+", body)
         for url in targets:
             replies.setdefault((thread, url), link)
@@ -212,7 +215,7 @@ def threads(query, terms, openings, mentions):
         body = x["body"] or ""
         url = x["html_url"]
         if url.startswith(f"https://github.com/{ORG}/trureturing-"):
-            index_papers(mentions, url, x["title"] + "\n" + body)
+            index_sources(mentions, url, x["title"] + "\n" + body)
         if f"/{ORG}/trureturing-requests/issues/" in url:
             for source in sorted(set(re.findall(
                     rf"https://github\.com/{ORG}/trureturing-research/issues/\d+"
@@ -241,6 +244,11 @@ def threads(query, terms, openings, mentions):
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
             links.update(citations=references, backlinkError=str(err))
             failed = True
+        # A registration can be cited for a different clause of the same question.
+        # Preserve the exact links without treating them as handoffs.
+        links["sampledProblemMentions"] = {
+            pid: sorted(urls) for pid, urls in mentions.items() if pid.startswith("L4H-")
+        }
     print(json.dumps(dict(feed=query, sampled=len(data["items"]), hits=rows,
                           total=data["total_count"], **links,
                           incomplete=data["incomplete_results"]), ensure_ascii=False))
