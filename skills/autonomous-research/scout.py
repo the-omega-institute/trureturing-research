@@ -123,11 +123,12 @@ def papers(category):
     scan(category, rows)
 
 
-def handoff_links(references, terms):
+def handoff_links(references, terms, openings):
     """Distinguish a citation of prior work from a two-way issue link."""
     comments = get(f"repos/{ORG}/trureturing-research/issues/comments?"
                    "sort=updated&direction=desc&per_page=100")
     replies, hits = {}, []
+    topics = {url: term for url, _, _, term, _ in openings}
     cited = {}
     for source, target, _ in references:
         cited.setdefault(source, []).append(target)
@@ -142,8 +143,13 @@ def handoff_links(references, terms):
             replies.setdefault((thread, url), link)
         prose = re.sub(r"https?://\S+|trureturing", " ", body, flags=re.I)
         match = next((t for t in terms if t.casefold() in prose.casefold()), None)
-        if match:
-            hits.append(dict(source=link, updated=comment["updated_at"], term=match,
+        # A proof need not repeat the topic of its parent. Ignore only the
+        # publisher's standalone receipt, never prose containing a request URL.
+        receipt = len(targets) == 1 and body.strip() == (
+            f"The formalization request and acceptance criteria are in {targets[0]}.")
+        if not receipt and (match or thread in topics):
+            hits.append(dict(source=link, updated=comment["updated_at"],
+                             term=match or topics[thread], matchedIn="reply" if match else "opening",
                              citedBy=cited.get(link, []), mentions=sorted(set(targets))))
     paired, citations = [], []
     for source, target, state in references:
@@ -152,11 +158,19 @@ def handoff_links(references, terms):
             paired.append([source, target, state, reply])
         else:
             citations.append([source, target, state])
+    # Group the reading list by thread, but compare exact proof permalinks.
+    # A request for the opening never consumes an independent proof in a reply.
+    linked = {source for source, _, _, _ in paired}
+    review = {url: [url] for url in topics if url not in linked}
+    for hit in hits:
+        link = hit["source"]
+        if link not in linked:
+            review.setdefault(link.split("#")[0], []).append(link)
     return dict(handoffs=paired, citations=citations, researchCommentsSampled=len(comments),
-                researchReplies=hits)
+                researchReplies=hits, reviewByThread=review)
 
 
-def threads(query, terms):
+def threads(query, terms, openings):
     params = urlencode(dict(q=query, sort="updated", order="desc", per_page=100))
     data = get("search/issues?" + params)
     rows, references = [], []
@@ -181,11 +195,13 @@ def threads(query, terms):
                           and term.casefold() in prose.casefold()), None)
         if match:
             rows.append([url, x["updated_at"], x["state"], match, x["title"]])
+    if query == f"repo:{ORG}/trureturing-research is:issue":
+        openings.extend(rows)
     links = dict(handoffs=[])
     failed = False
     if query == f"repo:{ORG}/trureturing-requests is:issue":
         try:
-            links = handoff_links(references, terms)
+            links = handoff_links(references, terms, openings)
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
             links.update(citations=references, backlinkError=str(err))
             failed = True
@@ -209,12 +225,14 @@ def main():
     terms = args.term or DEFAULTS
     stems = terms if args.term else terms + ["comput", "automat", "turing", "period set",
                                             "complexity", "algorithm", "rule 110", "half-duplex",
-                                            "sorting", "cellular automaton", "finite-state"]
+                                            "sorting", "cellular automaton", "finite-state",
+                                            "palindrom", "reset word", "word break", "formal language"]
     print(json.dumps(dict(utc=datetime.now(timezone.utc).isoformat(), terms=terms)))
     feeds = [(problems, (s, "", stems)) for s in ("proved", "disproved")]
     feeds += [(problems, ("all", t)) for t in terms]
-    feeds += [(books, (stems, terms)), (threads, ("org:lean4human is:public comments:>0", stems))]
-    feeds += [(threads, (f"repo:{ORG}/trureturing-{repo} is:issue", stems))
+    openings = []
+    feeds += [(books, (stems, terms)), (threads, ("org:lean4human is:public comments:>0", stems, openings))]
+    feeds += [(threads, (f"repo:{ORG}/trureturing-{repo} is:issue", stems, openings))
               for repo in ("research", "requests")]
     feeds += [(papers, (c,)) for c in ("cs.CC", "cs.FL", "cs.LO", "cs.DS")]
     failed = False
