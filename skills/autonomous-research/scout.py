@@ -123,6 +123,22 @@ def papers(category):
     scan(category, rows)
 
 
+def review_order(review, paired, citations, hits):
+    """Rank threads by sampled links. Keep every uncovered permalink in review."""
+    handed_off = {source.split("#")[0] for source, *_ in paired}
+    mentioned = {source.split("#")[0] for source, *_ in citations}
+    mentioned.update(hit["source"].split("#")[0] for hit in hits if hit["mentions"])
+    order = dict(noSampledLink=[], checkReferences=[], followUps=[])
+    for thread in review:
+        if thread in handed_off:
+            order["followUps"].append(thread)
+        elif thread in mentioned:
+            order["checkReferences"].append(thread)
+        else:
+            order["noSampledLink"].append(thread)
+    return order
+
+
 def handoff_links(references, terms, openings):
     """Distinguish a citation of prior work from a two-way issue link."""
     comments = get(f"repos/{ORG}/trureturing-research/issues/comments?"
@@ -167,7 +183,8 @@ def handoff_links(references, terms, openings):
         if link not in linked:
             review.setdefault(link.split("#")[0], []).append(link)
     return dict(handoffs=paired, citations=citations, researchCommentsSampled=len(comments),
-                researchReplies=hits, reviewByThread=review)
+                researchReplies=hits, reviewByThread=review,
+                reviewOrder=review_order(review, paired, citations, hits))
 
 
 def threads(query, terms, openings):
