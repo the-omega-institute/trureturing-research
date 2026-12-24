@@ -151,6 +151,32 @@ def books(stems, terms):
     return failed
 
 
+def book_activity(kind, terms):
+    """Read open work separately from the indexed chapters on the default branch."""
+    items = get(f"{BOOKS}/{kind}?state=open&sort=updated&direction=desc&per_page=100")
+    pattern = re.compile("|".join(map(re.escape, terms)), re.I)
+    hits, heads = [], {}
+    skipped = 0
+    for item in items:
+        # The issues endpoint includes PRs. The pulls endpoint also gives the
+        # revision to inspect, including for work on top of another open PR.
+        if kind == "issues" and "pull_request" in item:
+            skipped += 1
+            continue
+        body = re.sub(r"<!--.*?-->|https?://\S+", " ", item["body"] or "", flags=re.S)
+        prose = " ".join((item["title"] + " " + body).split())
+        match = pattern.search(prose)
+        if match:
+            url = item["html_url"]
+            hits.append([url, item["updated_at"], match[0], item["title"],
+                         prose[max(0, match.start() - 60):match.end() + 100]])
+            if kind == "pulls":
+                heads[url] = item["head"]["sha"]
+    print(json.dumps(dict(feed="Books open " + kind, sampled=len(items) - skipped,
+                          hits=hits, headSha=heads, skippedPulls=skipped,
+                          atLimit=len(items) == 100), ensure_ascii=False))
+
+
 ARXIV = re.compile(r"\b(?:arxiv\.org/(?:abs|pdf|html)/|arxiv:\s*|10\.48550/arxiv\.)"
                    r"(\d{4}\.\d{4,5})(?:v\d+)?\b",
                    re.I)
@@ -548,7 +574,13 @@ def main():
     if not args.term:
         feeds += [(problems, ("all", "", None, subject)) for subject in SUBJECTS]
     openings, mentions, origins = [], {}, {}
-    feeds += [(books, (stems, terms)), (threads, ("org:lean4human is:public comments:>0", stems, openings))]
+    feeds.append((books, (stems, terms)))
+    book_terms = args.term or ["无前驱", "元胞自动机", "自动机", "图灵机", "可计算性",
+                               "计算复杂性", "计算复杂度", "通信复杂度", "停机问题",
+                               "cellular automaton", "predecessor certificate", "turing machine",
+                               "computability", "automaton", "complexity", "algorithm", *DEFAULTS]
+    feeds += [(book_activity, (kind, book_terms)) for kind in ("issues", "pulls")]
+    feeds.append((threads, ("org:lean4human is:public comments:>0", stems, openings)))
     feeds += [(threads, (f"repo:{ORG}/trureturing-{repo} is:issue", stems, openings))
               for repo in ("research", "requests")]
     if not args.term:
