@@ -24,6 +24,26 @@ def words(text):
     return {NUMBERS.get(w, w) for w in re.findall(r"[a-z]+|\d+", text.casefold())}
 
 
+def topic_directories(paths, terms):
+    """Find whole directory names without broadening the filename ranking."""
+    def key(name):
+        return re.sub(r"[\s_-]+", "", name.casefold())
+
+    names = {key(t) for t in terms if any(c.isalpha() for c in t)}
+    names.update({t + "s" for t in names if len(t) > 2 and t[-1].isalpha()})
+    groups = {}
+    for path in paths:
+        parts = path.split("/")
+        for i, part in enumerate(parts[1:-1], 1):
+            if i == 1 and parts[0] == "D5" and re.fullmatch(r"S\d+", part):
+                continue
+            if key(part) in names:
+                folder = "/".join(parts[:i + 1])
+                group = groups.setdefault(folder, dict(path=folder, files=0, example=path))
+                group["files"] += 1
+    return [groups[p] for p in sorted(groups)]
+
+
 def library(root, terms):
     """Look beyond paper IDs and cards. Only read names from the local Git tree."""
     def git(*args):
@@ -53,7 +73,9 @@ def library(root, terms):
             if overlap & required:
                 hits.append([path, sorted(overlap)])
         hits.sort(key=lambda row: (-len(row[1]), row[0]))
+        groups = topic_directories(paths, terms)
         scan(directory, hits[:30], sha=revision, query=sorted(wanted), matchAny=sorted(required),
+             topicDirectories=groups[:30], directoriesMatched=len(groups),
              indexed=len(paths), matched=len(hits), truncated=len(hits) > 30)
 
 
