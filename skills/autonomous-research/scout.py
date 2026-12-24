@@ -113,7 +113,8 @@ def books(stems, terms):
     return failed
 
 
-ARXIV = re.compile(r"\b(?:arxiv\.org/(?:abs|pdf|html)/|arxiv:\s*)(\d{4}\.\d{4,5})(?:v\d+)?\b",
+ARXIV = re.compile(r"\b(?:arxiv\.org/(?:abs|pdf|html)/|arxiv:\s*|10\.48550/arxiv\.)"
+                   r"(\d{4}\.\d{4,5})(?:v\d+)?\b",
                    re.I)
 L4H = re.compile(r"(?<![A-Za-z0-9_-])L4H-\d{8}-\d{6}-[A-Za-z0-9_-]+")
 
@@ -140,6 +141,39 @@ def papers(category, mentions):
         if match and match[1] in mentions:
             cited[url] = sorted(mentions[match[1]])
     scan(category, rows, sampledMentions=cited)
+
+
+def check_papers(ids):
+    """Read issue bodies directly. GitHub text search can miss Markdown link targets."""
+    first = min(ids)
+    since = f"20{first[:2]}-{first[2:4]}-01T00:00:00Z"
+    for repo in ("trureturing-research", "trureturing-requests"):
+        prefix = f"https://github.com/{ORG}/{repo}/issues/"
+        for replies in (False, True):
+            path = f"repos/{ORG}/{repo}/issues" + ("/comments" if replies else "")
+            params = dict(sort="updated", direction="asc", since=since, per_page=100)
+            if not replies:
+                params["state"] = "all"
+            seen, hits = set(), {paper: [] for paper in ids}
+            page = 1
+            while True:
+                items = get(path + "?" + urlencode(dict(params, page=page)))
+                for item in items:
+                    url = item["html_url"]
+                    if "pull_request" in item or not url.startswith(prefix) or url in seen:
+                        continue  # The Issues API also returns PRs and PR replies.
+                    seen.add(url)
+                    text = item.get("title", "") + "\n" + (item["body"] or "")
+                    for paper in set(ARXIV.findall(text)).intersection(ids):
+                        hits[paper].append([url, item["updated_at"], item.get("state"),
+                                            item.get("title", "reply")])
+                if len(items) < 100:
+                    break
+                page += 1
+            for paper, rows in hits.items():
+                print(json.dumps(dict(feed=repo + (" replies" if replies else " issues"),
+                                      sampled=len(seen), hits=rows, paper=paper, since=since),
+                                 ensure_ascii=False), flush=True)
 
 
 def review_order(review, paired, citations, hits):
@@ -301,11 +335,28 @@ def threads(query, terms, openings, mentions):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--term", action="append")
+    parser.add_argument("--paper", metavar="ID", action="append",
+                        help="Check both repositories for arXiv IDs across versions (repeatable)")
     parser.add_argument("--thread", type=int, metavar="NUMBER",
                         help="Check all replies and indexed Requests for one Research issue")
     parser.add_argument("--library", metavar="CHECKOUT",
                         help="Search local trureturing filenames for --term aliases instead of feeds")
     args = parser.parse_args()
+    if args.paper:
+        if args.term or args.thread is not None or args.library is not None:
+            parser.error("Use --paper separately from --term, --thread and --library.")
+        ids = set()
+        for value in args.paper:
+            match = ARXIV.fullmatch("arxiv:" + value)
+            if not match or not 1 <= int(match[1][2:4]) <= 12:
+                parser.error("Expected a modern arXiv ID such as 2612.19321v1.")
+            ids.add(match[1])
+        try:
+            check_papers(sorted(ids))
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
+            print(json.dumps(dict(failed="Paper check", papers=sorted(ids), error=str(err))))
+            return 1
+        return 0
     if args.thread is not None:
         if args.thread < 1 or args.term or args.library:
             parser.error("Use --thread with a positive Research issue number on its own.")
