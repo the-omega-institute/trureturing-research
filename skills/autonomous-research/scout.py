@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
@@ -112,7 +113,16 @@ def books(stems, terms):
     return failed
 
 
-def papers(category):
+ARXIV = re.compile(r"\b(?:arxiv\.org/(?:abs|pdf|html)/|arxiv:\s*)(\d{4}\.\d{4,5})(?:v\d+)?\b",
+                   re.I)
+
+
+def index_papers(mentions, url, text):
+    for paper in ARXIV.findall(text):
+        mentions.setdefault(paper, set()).add(url)
+
+
+def papers(category, mentions):
     query = urlencode(dict(search_query="cat:" + category, sortBy="submittedDate",
                            sortOrder="descending", max_results=10))
     root = get("https://export.arxiv.org/api/query?" + query, xml=True)
@@ -120,7 +130,13 @@ def papers(category):
             for entry in root.findall("{*}entry")]
     if not rows or any("arxiv.org/api/errors" in row[0] for row in rows):
         raise ValueError("empty or invalid arXiv result")
-    scan(category, rows)
+    # Match only the Atom entry's own ID. Abstracts can cite unrelated papers.
+    cited = {}
+    for url, _, _ in rows:
+        match = ARXIV.search(url)
+        if match and match[1] in mentions:
+            cited[url] = sorted(mentions[match[1]])
+    scan(category, rows, sampledMentions=cited)
 
 
 def review_order(review, paired, citations, hits):
@@ -139,7 +155,7 @@ def review_order(review, paired, citations, hits):
     return order
 
 
-def handoff_links(references, terms, openings):
+def handoff_links(references, terms, openings, mentions):
     """Distinguish a citation of prior work from a two-way issue link."""
     comments = get(f"repos/{ORG}/trureturing-research/issues/comments?"
                    "sort=updated&direction=desc&per_page=100")
@@ -154,6 +170,7 @@ def handoff_links(references, terms, openings):
         if not thread.startswith(f"https://github.com/{ORG}/trureturing-research/issues/"):
             continue  # The repository comments endpoint also includes PR discussions.
         body = comment["body"] or ""
+        index_papers(mentions, link, body)
         targets = re.findall(rf"https://github\.com/{ORG}/trureturing-requests/issues/\d+", body)
         for url in targets:
             replies.setdefault((thread, url), link)
@@ -187,13 +204,15 @@ def handoff_links(references, terms, openings):
                 reviewOrder=review_order(review, paired, citations, hits))
 
 
-def threads(query, terms, openings):
+def threads(query, terms, openings, mentions):
     params = urlencode(dict(q=query, sort="updated", order="desc", per_page=100))
     data = get("search/issues?" + params)
     rows, references = [], []
     for x in data["items"]:
         body = x["body"] or ""
         url = x["html_url"]
+        if url.startswith(f"https://github.com/{ORG}/trureturing-"):
+            index_papers(mentions, url, x["title"] + "\n" + body)
         if f"/{ORG}/trureturing-requests/issues/" in url:
             for source in sorted(set(re.findall(
                     rf"https://github\.com/{ORG}/trureturing-research/issues/\d+"
@@ -218,7 +237,7 @@ def threads(query, terms, openings):
     failed = False
     if query == f"repo:{ORG}/trureturing-requests is:issue":
         try:
-            links = handoff_links(references, terms, openings)
+            links = handoff_links(references, terms, openings, mentions)
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
             links.update(citations=references, backlinkError=str(err))
             failed = True
@@ -247,15 +266,21 @@ def main():
     print(json.dumps(dict(utc=datetime.now(timezone.utc).isoformat(), terms=terms)))
     feeds = [(problems, (s, "", stems)) for s in ("proved", "disproved")]
     feeds += [(problems, ("all", t)) for t in terms]
-    openings = []
+    openings, mentions = [], {}
     feeds += [(books, (stems, terms)), (threads, ("org:lean4human is:public comments:>0", stems, openings))]
     feeds += [(threads, (f"repo:{ORG}/trureturing-{repo} is:issue", stems, openings))
               for repo in ("research", "requests")]
     feeds += [(papers, (c,)) for c in ("cs.CC", "cs.FL", "cs.LO", "cs.DS")]
     failed = False
+    requested_paper = False
     for fn, params in feeds:
+        if fn is papers:
+            if requested_paper:
+                time.sleep(3)  # arXiv API guidance for consecutive requests
+            requested_paper = True
         try:
-            if fn(*params):
+            context = {"mentions": mentions} if fn in (threads, papers) else {}
+            if fn(*params, **context):
                 failed = True
         except (OSError, subprocess.SubprocessError, ValueError, KeyError, ET.ParseError) as err:
             print(json.dumps(dict(failed=fn.__name__, args=params, error=str(err))))
