@@ -248,6 +248,35 @@ def request_sources(item):
         r"(?:#issuecomment-\d+)?", item["body"] or "")))
 
 
+def related_problems(opening, comments, recent, refs):
+    """Show other results on the same Lean4Human problem without pairing them."""
+    def ids(item):
+        return set(L4H.findall(item.get("title", "") + "\n" + (item["body"] or "")))
+
+    problems = ids(opening)
+    for comment in comments:
+        problems.update(ids(comment))
+    if not problems:
+        return {}
+    excluded = {opening["html_url"]} | {target for _, target, _ in refs}
+    related = {pid: [] for pid in sorted(problems)}
+    samples = {"requests": recent}
+    result = {"relatedByProblem": related}
+    try:
+        samples["research"] = get(f"repos/{ORG}/trureturing-research/issues?state=all&per_page=100")
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
+        result["relatedResearchError"] = str(err)
+    result["relatedSampled"] = {}
+    for repo, items in samples.items():
+        issues = [item for item in items if "pull_request" not in item]
+        result["relatedSampled"][repo] = len(issues)
+        for item in issues:
+            if item["html_url"] not in excluded:
+                for pid in ids(item) & problems:
+                    related[pid].append([item["html_url"], item["state"], item["title"]])
+    return result
+
+
 def check_thread(number):
     """Reconcile one candidate outside the two recent activity windows."""
     path = f"repos/{ORG}/trureturing-research/issues/{number}"
@@ -283,6 +312,7 @@ def check_thread(number):
             for s in request_sources(x) if s.split("#")[0] == url]
     rows = [[url, opening["updated_at"], opening["state"], "thread", opening["title"]]]
     links = handoff_links(refs, [], rows, {}, list(comments.values()))
+    links.update(related_problems(opening, comments.values(), recent, refs))
     scan("Research thread", rows, requests={t: found[t]["title"] for _, t, _ in refs}, **links)
 
 
