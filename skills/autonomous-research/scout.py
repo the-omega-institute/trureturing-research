@@ -95,7 +95,7 @@ def scan(name, rows, terms=None, **metadata):
                      ensure_ascii=False))
 
 
-def problems(status, term="", stems=None, subject="", *, seen):
+def problems(status, term="", stems=None, subject="", *, seen, origins=None):
     selector = dict(subject=subject) if subject else dict(q=term)
     query = urlencode(dict(status=status, limit=50, **selector))
     data = get("https://lean4human.org/api/v1/problems?" + query)
@@ -114,6 +114,9 @@ def problems(status, term="", stems=None, subject="", *, seen):
         literature[pid] = {k: source[k] for k in ("roles", "openAsOf", "originalAuthors")
                            if k in source}
     seen.update(literature)
+    if subject and origins is not None:
+        origins[subject] = [pid for pid, state, *_ in rows
+                            if state in ("proved", "disproved") and literature[pid].get("openAsOf")]
     label = "subject " + subject if subject else term or status
     print(json.dumps(dict(feed="Lean4Human " + label, sampled=len(data["problems"]),
                           hits=rows, literature=literature, nextBefore=data.get("nextBefore")),
@@ -155,6 +158,46 @@ def index_sources(mentions, url, text):
         mentions.setdefault(paper, set()).add(url)
     for problem in L4H.findall(text):
         mentions.setdefault(problem, set()).add(url)
+
+
+def problem_sources(origins, mentions):
+    """Locate the exact settled clause before looking for other questions in its source."""
+    failed = False
+    for subject, candidates in origins.items():
+        if not candidates:
+            continue
+        hits, details, errors = [], {}, {}
+        # Give less discussed sources a chance even when the newest results
+        # have already generated requests. A citation alone settles no clause.
+        for pid in sorted(candidates, key=lambda p: p in mentions)[:3]:
+            try:
+                if not L4H.fullmatch(pid):
+                    raise ValueError("Invalid problem ID")
+                item = get("https://lean4human.org/api/v1/problems/" + pid)
+                if item["problemId"] != pid or item["status"] not in ("proved", "disproved"):
+                    raise ValueError("Problem ID or status changed")
+                index = item["literature"]["origin"]["referenceIndex"]
+                if type(index) is not int or index < 0:
+                    raise ValueError("Invalid origin reference index")
+                ref = item["references"][index]
+                url = ref["url"]
+                if not url:
+                    raise ValueError("Missing origin URL")
+                paper = ARXIV.search(url)
+                solution = item.get("acceptedSolution") or {}
+                details[pid] = dict(acceptedPR=solution.get("pullRequestUrl"),
+                                    sampledProblemMentions=sorted(mentions.get(pid, ())),
+                                    paper=paper[1] if paper else None,
+                                    sampledPaperMentions=sorted(mentions.get(paper[1], ())) if paper else [])
+                hits.append([pid, item["status"], url, ref.get("locator")])
+            except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError,
+                    TypeError, AttributeError) as err:
+                errors[pid] = str(err)
+                failed = True
+        print(json.dumps(dict(feed="Lean4Human sources " + subject, sampled=len(hits) + len(errors),
+                              eligible=len(candidates), hits=hits, details=details, errors=errors),
+                         ensure_ascii=False))
+    return failed
 
 
 def papers(category, mentions):
@@ -442,10 +485,12 @@ def main():
     feeds += [(problems, ("all", t)) for t in terms]
     if not args.term:
         feeds += [(problems, ("all", "", None, subject)) for subject in SUBJECTS]
-    openings, mentions = [], {}
+    openings, mentions, origins = [], {}, {}
     feeds += [(books, (stems, terms)), (threads, ("org:lean4human is:public comments:>0", stems, openings))]
     feeds += [(threads, (f"repo:{ORG}/trureturing-{repo} is:issue", stems, openings))
               for repo in ("research", "requests")]
+    if not args.term:
+        feeds.append((problem_sources, (origins, mentions)))
     feeds += [(papers, (c,)) for c in ("cs.CC", "cs.FL", "cs.LO", "cs.DS")]
     failed = False
     requested_paper = False
@@ -458,7 +503,7 @@ def main():
         try:
             context = {"mentions": mentions} if fn in (threads, papers) else {}
             if fn is problems:
-                context["seen"] = seen_problems
+                context.update(seen=seen_problems, origins=origins)
             if fn(*params, **context):
                 failed = True
         except (OSError, subprocess.SubprocessError, ValueError, KeyError, ET.ParseError) as err:
