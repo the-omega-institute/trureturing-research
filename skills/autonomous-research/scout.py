@@ -622,6 +622,34 @@ def questions(ids):
     return int(failed)
 
 
+def main_paper_leads(ids, terms):
+    """Search trureturing before the slower full Research and Requests scans."""
+    failed = False
+    searches = [("title,body,comments", paper) for paper in ids]
+    searches.extend(("title", term) for term in dict.fromkeys(terms))
+    for fields, phrase in searches:
+        query = f'repo:{ORG}/trureturing in:{fields} "{phrase}"'
+        try:
+            data = get("search/issues?" + urlencode(dict(q=query, per_page=100)))
+            hits = []
+            for item in data["items"]:
+                text = item["title"] + "\n" + (item["body"] or "")
+                links = sorted(set(ARXIV.findall(text)).intersection(ids))
+                pr = item.get("pull_request")
+                hits.append(dict(url=item["html_url"], title=item["title"],
+                                 kind="pull" if pr else "issue", state=item["state"],
+                                 mergedAt=pr.get("merged_at") if pr else None,
+                                 citedPapers=links))
+            row = dict(feed="trureturing leads", query=query, hits=hits, sampled=len(hits),
+                       total=data["total_count"], incomplete=data["incomplete_results"],
+                       truncated=data["total_count"] > len(hits))
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
+            failed = True
+            row = dict(failed="trureturing leads", query=query, error=str(err))
+        print(json.dumps(row, ensure_ascii=False), flush=True)
+    return failed
+
+
 def check_papers(ids):
     """Read issue bodies directly. GitHub text search can miss Markdown link targets."""
     first = min(ids)
@@ -957,7 +985,8 @@ def main():
     parser.add_argument("--questions", metavar="IDvN", action="append",
                         help="Locate arXiv question cues in pinned HTML or PDF via pypdf (repeatable)")
     parser.add_argument("--paper", metavar="ID", action="append",
-                        help="Check both repositories for arXiv IDs across versions (repeatable)")
+                        help="Check arXiv IDs across the three repositories. Add --term for "
+                             "author names or phrases in trureturing titles (repeatable)")
     parser.add_argument("--thread", type=int, metavar="NUMBER",
                         help="Check all replies and indexed Requests for one Research issue")
     parser.add_argument("--library", metavar="CHECKOUT",
@@ -977,20 +1006,24 @@ def main():
                 parser.error("Expected a versioned arXiv ID such as 2612.39775v1.")
         return questions(args.questions)
     if args.paper:
-        if args.term or args.thread is not None or args.library is not None:
-            parser.error("Use --paper separately from --term, --thread and --library.")
+        if args.thread is not None or args.library is not None:
+            parser.error("Use --paper separately from --thread and --library.")
+        terms = [term.strip() for term in args.term or []]
+        if any(not term or re.search(r'["\\\r\n]', term) for term in terms):
+            parser.error("Supply plain title phrases for --paper with --term.")
         ids = set()
         for value in args.paper:
             match = ARXIV.fullmatch("arxiv:" + value)
             if not match or not 1 <= int(match[1][2:4]) <= 12:
                 parser.error("Expected a modern arXiv ID such as 2612.19321v1.")
             ids.add(match[1])
+        failed = main_paper_leads(sorted(ids), terms)
         try:
             check_papers(sorted(ids))
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
             print(json.dumps(dict(failed="Paper check", papers=sorted(ids), error=str(err))))
             return 1
-        return 0
+        return int(failed)
     if args.thread is not None:
         if args.thread < 1 or args.term or args.library:
             parser.error("Use --thread with a positive Research issue number on its own.")
