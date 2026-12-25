@@ -555,6 +555,38 @@ class PaperQuestions(HTMLParser):
             self.anchor = None
 
 
+def pdf_questions(paper, html_error):
+    """Recover page-level cues when the pinned revision lacks readable HTML."""
+    from pypdf import PdfReader
+
+    url = "https://arxiv.org/pdf/" + paper
+    result = subprocess.run(["curl", "-qfsSL", "--max-time", "35", url],
+                            check=True, stdout=subprocess.PIPE)
+    reader = PdfReader(io.BytesIO(result.stdout))
+    hits, limitations, unread = [], [], []
+    for number, page in enumerate(reader.pages, 1):
+        text = " ".join((page.extract_text() or "").replace("\x00", " ").split())
+        if not text:
+            unread.append(number)
+            continue
+        link = f"{url}#page={number}"
+        for pattern, rows in ((QUESTION, hits), (LIMITATION, limitations)):
+            end = 0
+            for match in pattern.finditer(text):
+                if match.end() <= end:
+                    continue
+                start = max(0, match.start() - 160)
+                end = start + 640
+                rows.append([link, match[0], text[start:end]])
+    sampled = len(reader.pages) - len(unread)
+    if not sampled:
+        raise ValueError("No extractable PDF pages")
+    return dict(feed="arXiv question cues", paper=paper, source="pdf", htmlError=html_error,
+                sampled=sampled, sampledUnit="pages", unreadPages=unread, hits=hits,
+                limitations=limitations,
+                resolutionLanguage=[link for link, _, text in hits if RESOLUTION.search(text)])
+
+
 def questions(ids):
     """Check distinct pinned revisions independently, including cross-listed papers."""
     failed = False
@@ -579,9 +611,14 @@ def questions(ids):
                                   sampled=parser.sampled, hits=hits, limitations=limitations,
                                   resolutionLanguage=resolutions), ensure_ascii=False))
         except (OSError, subprocess.SubprocessError, ValueError) as err:
-            failed = True
-            print(json.dumps(dict(failed="arXiv question cues", paper=paper,
-                                  error=str(err), pdf="https://arxiv.org/pdf/" + paper)))
+            try:
+                row = pdf_questions(paper, str(err))
+            except Exception as pdf_err:
+                # A missing optional reader or a malformed PDF must not hide later IDs.
+                failed = True
+                row = dict(failed="arXiv question cues", paper=paper, error=str(err),
+                           pdf="https://arxiv.org/pdf/" + paper, pdfError=str(pdf_err))
+            print(json.dumps(row, ensure_ascii=False))
     return int(failed)
 
 
@@ -918,7 +955,7 @@ def main():
     parser.add_argument("--arxiv-pages", type=int, nargs=2, metavar=("FIRST", "LAST"),
                         help="Inclusive pages of ten per category, newest first (default 1 1)")
     parser.add_argument("--questions", metavar="IDvN", action="append",
-                        help="Locate question cues in versioned arXiv HTML (repeatable)")
+                        help="Locate arXiv question cues in pinned HTML or PDF via pypdf (repeatable)")
     parser.add_argument("--paper", metavar="ID", action="append",
                         help="Check both repositories for arXiv IDs across versions (repeatable)")
     parser.add_argument("--thread", type=int, metavar="NUMBER",
