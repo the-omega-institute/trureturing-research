@@ -428,9 +428,12 @@ def papers(category, mentions, seen=None):
     scan(category, rows, sampledMentions=cited, earlierFeeds=earlier)
 
 
-QUESTION = re.compile(r"\b(?:open (?:questions?|problems?)|(?:remains?|leave|is|left) "
+QUESTION = re.compile(r"\b(?:open (?:questions?|problems?)|(?:questions?|problems?) open|"
+                      r"can we(?= [^?.!]*\?)|(?:remains?|leave|is|left) "
                       r"open|future (?:work|research)|next step|we conjecture|"
                       r"(?:interesting|natural) (?:to|question))\b", re.I)
+QUESTION_LIST = re.compile(r"\b(?:open (?:questions|problems)|(?:questions|problems) "
+                           r"(?:remain |are )?open)\b", re.I)
 RESOLUTION = re.compile(r"\b(?:resolv(?:e[ds]?|ing)|answer(?:s|ed|ing)?|"
                         r"settl(?:e[ds]?|ing)|solv(?:e[ds]?|ing))\s+"
                         r"(?:(?:an?|the|this|that|long-standing)\s+)*open (?:question|problem)s?\b", re.I)
@@ -444,9 +447,15 @@ class PaperQuestions(HTMLParser):
         self.anchor = None
         self.sampled = 0
         self.hits = []
+        self.list_intro = False
+        self.lists = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag in ("ol", "ul"):
+            self.lists.append(self.list_intro)
+        if tag not in ("div", "span"):
+            self.list_intro = False
         if tag == "p" and "ltx_p" in (attrs.get("class") or "").split():
             self.anchor = attrs.get("id") or ""
             self.parts = []
@@ -458,8 +467,14 @@ class PaperQuestions(HTMLParser):
     def handle_data(self, data):
         if self.anchor is not None and not self.math:
             self.parts.append(data)
+        elif data.strip():
+            self.list_intro = False
 
     def handle_endtag(self, tag):
+        if tag in ("ol", "ul", "li", "section"):
+            self.list_intro = False
+            if tag in ("ol", "ul") and self.lists:
+                self.lists.pop()
         if self.anchor is None:
             return
         if tag == "math":
@@ -467,7 +482,12 @@ class PaperQuestions(HTMLParser):
         if tag == "p":
             self.sampled += 1
             text = " ".join("".join(self.parts).split())
+            self.list_intro = bool(QUESTION_LIST.search(text[-120:])) and not RESOLUTION.search(text)
             end = 0
+            # A list item can state a problem as an imperative without any cue.
+            if self.lists and self.lists[-1] and text:
+                self.hits.append((self.anchor, "question list", text[:640]))
+                end = 640
             for match in QUESTION.finditer(text):
                 if match.end() <= end:
                     continue
