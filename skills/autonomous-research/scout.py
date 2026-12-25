@@ -363,12 +363,20 @@ def check_papers(ids):
                                  ensure_ascii=False), flush=True)
 
 
+def request_urls(body):
+    return re.findall(rf"https://github\.com/{ORG}/trureturing-requests/issues/[1-9][0-9]*", body)
+
+
+def receipt_text(url):
+    return f"The formalization request and acceptance criteria are in {url}."
+
+
 def read_receipts(targets):
     """Read issue bodies named by publisher receipts in one bounded query."""
     fields = []
     for url in sorted(targets):
         number = int(url.rsplit("/", 1)[1])
-        fields.append(f"r{number}:issue(number:{number}){{url state body}}")
+        fields.append(f"r{number}:issue(number:{number}){{url number title state body}}")
     query = ('query { repository(owner:"' + ORG + '",name:"trureturing-requests"){'
              + " ".join(fields) + "} }")
     data = json.loads(subprocess.check_output(
@@ -408,15 +416,14 @@ def handoff_links(references, terms, openings, mentions, comments=None):
             continue  # The repository comments endpoint also includes PR discussions.
         body = comment["body"] or ""
         index_sources(mentions, link, body)
-        targets = re.findall(rf"https://github\.com/{ORG}/trureturing-requests/issues/\d+", body)
+        targets = request_urls(body)
         for url in targets:
             replies.setdefault((thread, url), link)
         prose = re.sub(r"https?://\S+|trureturing", " ", body, flags=re.I)
         match = next((t for t in terms if t.casefold() in prose.casefold()), None)
         # A proof need not repeat the topic of its parent. Ignore only the
         # publisher's standalone receipt, never prose containing a request URL.
-        receipt = len(targets) == 1 and body.strip() == (
-            f"The formalization request and acceptance criteria are in {targets[0]}.")
+        receipt = len(targets) == 1 and body.strip() == receipt_text(targets[0])
         if receipt:
             receipts.add((thread, targets[0]))
         if not receipt and (match or thread in topics):
@@ -499,8 +506,8 @@ def related_problems(opening, comments, recent, refs):
     return result
 
 
-def check_thread(number):
-    """Reconcile one candidate outside the two recent activity windows."""
+def thread_items(number):
+    """Use the same evidence for targeted scouting and pre-publication checks."""
     path = f"repos/{ORG}/trureturing-research/issues/{number}"
     opening = get(path)
     url = opening["html_url"]
@@ -530,6 +537,27 @@ def check_thread(number):
     # Reconcile fresh writes before the search index catches up.
     recent = get(f"repos/{ORG}/trureturing-requests/issues?state=all&per_page=100")
     found.update((x["html_url"], x) for x in recent if "pull_request" not in x)
+    # Search can miss an old request even when its body links back to the proof.
+    # The publisher can reuse a link in the opening or in a substantive reply.
+    linked = set(request_urls(opening["body"] or ""))
+    for comment in comments.values():
+        linked.update(request_urls(comment["body"] or ""))
+    missing = sorted(linked - found.keys())
+    for offset in range(0, len(missing), 100):
+        batch = missing[offset:offset + 100]
+        items = read_receipts(batch)
+        absent = set(batch) - {item["url"] for item in items}
+        if absent:
+            raise ValueError("Incomplete linked Requests lookup. Check " + ", ".join(sorted(absent)))
+        for item in items:
+            found[item["url"]] = dict(item, html_url=item["url"], state=item["state"].lower())
+    return opening, comments, recent, found
+
+
+def check_thread(number):
+    """Reconcile one candidate outside the two recent activity windows."""
+    opening, comments, recent, found = thread_items(number)
+    url = opening["html_url"]
     refs = [[s, target, x["state"]] for target, x in found.items()
             for s in request_sources(x) if s.split("#")[0] == url]
     rows = [[url, opening["updated_at"], opening["state"], "thread", opening["title"]]]
