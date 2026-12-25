@@ -95,11 +95,27 @@ def scan(name, rows, terms=None, **metadata):
                      ensure_ascii=False))
 
 
+PROOF_ROLES = {"prior-solution", "written-proof"}
+
+
+def proof_sources(pid):
+    if not L4H.fullmatch(pid):
+        raise ValueError("Invalid problem ID")
+    item = get("https://lean4human.org/api/v1/problems/" + pid)
+    if item["problemId"] != pid or item["status"] != "unproved":
+        raise ValueError("Problem ID or status changed")
+    refs = [dict(role=r["role"], url=r["url"], locator=r.get("locator"))
+            for r in item["references"] if r.get("role") in PROOF_ROLES]
+    if not refs or not all(r["url"] for r in refs):
+        raise ValueError("Missing proof reference or URL")
+    return refs
+
+
 def problems(status, term="", stems=None, subject="", *, seen, origins=None):
     selector = dict(subject=subject) if subject else dict(q=term)
     query = urlencode(dict(status=status, limit=50, **selector))
     data = get("https://lean4human.org/api/v1/problems?" + query)
-    rows, literature = [], {}
+    rows, literature, errors = [], {}, {}
     for p in data["problems"]:
         pid, title = p["problemId"], p["title"]
         if stems and not any(t.casefold() in title.casefold() for t in stems):
@@ -113,6 +129,13 @@ def problems(status, term="", stems=None, subject="", *, seen, origins=None):
         source = p.get("literature") or {}
         literature[pid] = {k: source[k] for k in ("roles", "openAsOf", "originalAuthors")
                            if k in source}
+        if (pid not in seen and p["status"] == "unproved"
+                and PROOF_ROLES.intersection(source.get("roles") or [])):
+            try:
+                literature[pid]["proofSources"] = proof_sources(pid)
+            except (OSError, subprocess.SubprocessError, ValueError, KeyError,
+                    TypeError, AttributeError) as err:
+                errors[pid] = str(err)
         if (origins is not None and pid not in seen and p["status"] in ("proved", "disproved")
                 and source.get("openAsOf")):
             # A keyword hit can suppress a later subject row or have no matching
@@ -123,8 +146,10 @@ def problems(status, term="", stems=None, subject="", *, seen, origins=None):
     seen.update(literature)
     label = "subject " + subject if subject else term or status
     print(json.dumps(dict(feed="Lean4Human " + label, sampled=len(data["problems"]),
-                          hits=rows, literature=literature, nextBefore=data.get("nextBefore")),
+                          hits=rows, literature=literature, errors=errors,
+                          nextBefore=data.get("nextBefore")),
                      ensure_ascii=False))
+    return bool(errors)
 
 
 def books(stems, terms):
