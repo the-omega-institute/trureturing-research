@@ -1,6 +1,7 @@
 """Read-only discovery. Emit JSON lines with sample sizes, source pointers and gaps."""
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -51,10 +52,41 @@ def topic_directories(paths, terms):
     return [groups[p] for p in sorted(groups)]
 
 
+def card_sources(git, revision, hits):
+    """Expose related papers even when the card itself treats another theorem."""
+    sources, unread = {}, []
+    paths = [path for path, _ in hits if "\n" not in path]
+    unread.extend(path for path, _ in hits if "\n" in path)
+    result = dict(cardSources=sources, unreadCards=unread)
+    if not paths:
+        return result
+    queries = "".join(f"{revision}:{path}\n" for path in paths).encode()
+    try:
+        blobs = io.BytesIO(git("cat-file", "--batch", input=queries, text=False))
+        for path in paths:
+            header = blobs.readline().split()
+            if header[-1:] == [b"missing"]:
+                unread.append(path)
+                continue
+            if len(header) != 3 or header[1] != b"blob":
+                raise ValueError("Unexpected card object")
+            body = blobs.read(int(header[2]))
+            if blobs.read(1) != b"\n":
+                raise ValueError("Incomplete card data")
+            card = body.decode("utf-8", errors="replace")
+            title = re.search(r"^# (.+)$", card, re.M)
+            sources[path] = dict(title=title[1].strip() if title else None,
+                                 citedPapers=sorted(set(ARXIV.findall(card))))
+    except (OSError, subprocess.SubprocessError, ValueError) as err:
+        unread.extend(p for p in paths if p not in sources and p not in unread)
+        result["cardReadError"] = str(err)
+    return result
+
+
 def library(root, terms):
-    """Look beyond paper IDs and cards. Only read names from the local Git tree."""
-    def git(*args):
-        return subprocess.check_output(["git", "-C", root, *args], text=True,
+    """Rank tracked filenames, then read the matching cards at the same revision."""
+    def git(*args, text=True, input=None):
+        return subprocess.check_output(["git", "-C", root, *args], text=text, input=input,
                                        env={**os.environ, "GIT_NO_LAZY_FETCH": "1",
                                             "GIT_OPTIONAL_LOCKS": "0"})
 
@@ -81,9 +113,10 @@ def library(root, terms):
                 hits.append([path, sorted(overlap)])
         hits.sort(key=lambda row: (-len(row[1]), row[0]))
         groups = topic_directories(paths, terms)
+        cards = card_sources(git, revision, hits[:30]) if directory == "Problems" else {}
         scan(directory, hits[:30], sha=revision, query=sorted(wanted), matchAny=sorted(required),
              topicDirectories=groups[:30], directoriesMatched=len(groups),
-             indexed=len(paths), matched=len(hits), truncated=len(hits) > 30)
+             indexed=len(paths), matched=len(hits), truncated=len(hits) > 30, **cards)
 
 
 def get(url, xml=False):
