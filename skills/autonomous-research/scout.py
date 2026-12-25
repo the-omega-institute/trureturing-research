@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 import zlib
 from collections import Counter
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -427,6 +428,83 @@ def papers(category, mentions, seen=None):
     scan(category, rows, sampledMentions=cited, earlierFeeds=earlier)
 
 
+QUESTION = re.compile(r"\b(?:open (?:questions?|problems?)|(?:remains?|leave|is|left) "
+                      r"open|future (?:work|research)|next step|we conjecture|"
+                      r"(?:interesting|natural) (?:to|question))\b", re.I)
+RESOLUTION = re.compile(r"\b(?:resolv(?:e[ds]?|ing)|answer(?:s|ed|ing)?|"
+                        r"settl(?:e[ds]?|ing)|solv(?:e[ds]?|ing))\s+"
+                        r"(?:(?:an?|the|this|that|long-standing)\s+)*open (?:question|problem)s?\b", re.I)
+
+
+class PaperQuestions(HTMLParser):
+    """Keep bounded excerpts around author cues in LaTeXML paragraphs."""
+
+    def __init__(self):
+        super().__init__()
+        self.anchor = None
+        self.sampled = 0
+        self.hits = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "p" and "ltx_p" in (attrs.get("class") or "").split():
+            self.anchor = attrs.get("id") or ""
+            self.parts = []
+            self.math = False
+        elif self.anchor is not None and tag == "math":
+            self.parts.append(attrs.get("alttext") or "[math]")
+            self.math = True  # Skip the rendered copy and the TeX annotation.
+
+    def handle_data(self, data):
+        if self.anchor is not None and not self.math:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if self.anchor is None:
+            return
+        if tag == "math":
+            self.math = False
+        if tag == "p":
+            self.sampled += 1
+            text = " ".join("".join(self.parts).split())
+            end = 0
+            for match in QUESTION.finditer(text):
+                if match.end() <= end:
+                    continue
+                start = max(0, match.start() - 160)
+                end = start + 640
+                self.hits.append((self.anchor, match[0], text[start:end]))
+            self.anchor = None
+
+
+def questions(ids):
+    """Check distinct pinned revisions independently, including cross-listed papers."""
+    failed = False
+    for index, paper in enumerate(dict.fromkeys(ids)):
+        if index:
+            time.sleep(3)
+        url = "https://arxiv.org/html/" + paper
+        try:
+            result = subprocess.run(["curl", "-qfsSL", "--max-time", "25", url],
+                                    check=True, stdout=subprocess.PIPE)
+            parser = PaperQuestions()
+            parser.feed(result.stdout.decode())
+            parser.close()
+            if not parser.sampled:
+                raise ValueError("No LaTeXML paragraphs found")
+            hits = [[url + ("#" + anchor if anchor else ""), cue, excerpt]
+                    for anchor, cue, excerpt in parser.hits]
+            resolutions = [link for link, _, excerpt in hits if RESOLUTION.search(excerpt)]
+            print(json.dumps(dict(feed="arXiv question cues", paper=paper,
+                                  sampled=parser.sampled, hits=hits,
+                                  resolutionLanguage=resolutions), ensure_ascii=False))
+        except (OSError, subprocess.SubprocessError, ValueError) as err:
+            failed = True
+            print(json.dumps(dict(failed="arXiv question cues", paper=paper,
+                                  error=str(err), pdf="https://arxiv.org/pdf/" + paper)))
+    return int(failed)
+
+
 def check_papers(ids):
     """Read issue bodies directly. GitHub text search can miss Markdown link targets."""
     first = min(ids)
@@ -757,6 +835,8 @@ def threads(query, terms, openings, mentions, *, problem_ids=()):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--term", action="append")
+    parser.add_argument("--questions", metavar="IDvN", action="append",
+                        help="Locate question cues in versioned arXiv HTML (repeatable)")
     parser.add_argument("--paper", metavar="ID", action="append",
                         help="Check both repositories for arXiv IDs across versions (repeatable)")
     parser.add_argument("--thread", type=int, metavar="NUMBER",
@@ -764,6 +844,13 @@ def main():
     parser.add_argument("--library", metavar="CHECKOUT",
                         help="Search local trureturing filenames for --term aliases instead of feeds")
     args = parser.parse_args()
+    if args.questions:
+        if args.term or args.paper or args.thread is not None or args.library is not None:
+            parser.error("Use --questions separately from other scans.")
+        for value in args.questions:
+            if not re.fullmatch(r"[0-9]{2}(?:0[1-9]|1[0-2])\.[0-9]{4,5}v[1-9][0-9]*", value):
+                parser.error("Expected a versioned arXiv ID such as 2612.39775v1.")
+        return questions(args.questions)
     if args.paper:
         if args.term or args.thread is not None or args.library is not None:
             parser.error("Use --paper separately from --term, --thread and --library.")
