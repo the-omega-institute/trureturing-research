@@ -402,7 +402,7 @@ def problem_sources(origins, mentions):
     return failed
 
 
-def papers(category, mentions):
+def papers(category, mentions, seen=None):
     query = urlencode(dict(search_query="cat:" + category, sortBy="submittedDate",
                            sortOrder="descending", max_results=10))
     root = get("https://export.arxiv.org/api/query?" + query, xml=True)
@@ -411,12 +411,20 @@ def papers(category, mentions):
     if not rows or any("arxiv.org/api/errors" in row[0] for row in rows):
         raise ValueError("empty or invalid arXiv result")
     # Match only the Atom entry's own ID. Abstracts can cite unrelated papers.
-    cited = {}
+    cited, earlier = {}, {}
     for url, _, _ in rows:
         match = ARXIV.search(url)
-        if match and match[1] in mentions:
-            cited[url] = sorted(mentions[match[1]])
-    scan(category, rows, sampledMentions=cited)
+        if not match:
+            continue
+        paper = match[1]
+        if paper in mentions:
+            cited[url] = sorted(mentions[paper])
+        if seen is not None:
+            feeds = seen.setdefault(paper, set())
+            if feeds - {category}:
+                earlier[url] = sorted(feeds - {category})
+            feeds.add(category)
+    scan(category, rows, sampledMentions=cited, earlierFeeds=earlier)
 
 
 def check_papers(ids):
@@ -807,7 +815,8 @@ def main():
               for repo in ("research", "requests")]
     if not args.term:
         feeds.append((problem_sources, (origins, mentions)))
-    feeds += [(papers, (c,)) for c in ("cs.CC", "cs.FL", "cs.LO", "cs.DS")]
+    feeds += [(papers, (c,)) for c in ("cs.CC", "cs.FL", "cs.LO", "cs.DS", "cs.GT")]
+    seen_papers = {}
     failed = False
     requested_paper = False
     seen_problems = set()
@@ -818,6 +827,8 @@ def main():
             requested_paper = True
         try:
             context = {"mentions": mentions} if fn in (threads, papers) else {}
+            if fn is papers:
+                context["seen"] = seen_papers
             if fn is threads and not args.term:
                 context["problem_ids"] = seen_problems
             if fn is problems:
