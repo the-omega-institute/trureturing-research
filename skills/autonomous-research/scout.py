@@ -434,6 +434,13 @@ QUESTION = re.compile(r"\b(?:open (?:questions?|problems?)|(?:questions?|problem
                       r"(?:interesting|natural) (?:to|question))\b", re.I)
 QUESTION_LIST = re.compile(r"\b(?:open (?:questions|problems)|(?:questions|problems) "
                            r"(?:remain |are )?open)\b", re.I)
+SCOPE = r"(?:proof|result|theorem|analysis|method)"
+LIMITATION_LIST = re.compile(rf"\bnot covered by (?:our|this) {SCOPE}[.:]?$", re.I)
+LIMITATION = re.compile(rf"\b(?:not covered by (?:our|this) {SCOPE}|"
+                        rf"our {SCOPE} does not (?:cover|extend to)|"
+                        r"we (?:do not|cannot) (?:prove|establish|resolve) (?:whether|the converse)|"
+                        r"we have not (?:proved|established|checked) (?:whether|that)|"
+                        r"(?:needs?|requires?) a proof we have not (?:given|done))\b", re.I)
 RESOLUTION = re.compile(r"\b(?:resolv(?:e[ds]?|ing)|answer(?:s|ed|ing)?|"
                         r"settl(?:e[ds]?|ing)|solv(?:e[ds]?|ing))\s+"
                         r"(?:(?:an?|the|this|that|long-standing)\s+)*open (?:question|problem)s?\b", re.I)
@@ -447,6 +454,7 @@ class PaperQuestions(HTMLParser):
         self.anchor = None
         self.sampled = 0
         self.hits = []
+        self.limitations = []
         self.list_intro = False
         self.lists = []
         self.statement_depth = 0
@@ -515,12 +523,23 @@ class PaperQuestions(HTMLParser):
         if tag == "p":
             self.sampled += 1
             text = " ".join("".join(self.parts).split())
-            self.list_intro = bool(QUESTION_LIST.search(text[-120:])) and not RESOLUTION.search(text)
+            self.list_intro = False
+            if QUESTION_LIST.search(text[-120:]) and not RESOLUTION.search(text):
+                self.list_intro = "question list"
+            elif LIMITATION_LIST.search(text):
+                self.list_intro = "limitation list"
             end = 0
             # A list item can state a problem as an imperative without any cue.
-            if self.lists and self.lists[-1] and text:
+            kind = self.lists[-1] if self.lists else None
+            if kind == "question list" and text:
                 self.hits.append((self.anchor, "question list", text[:640]))
                 end = 640
+            # A limitation of one proof is not necessarily an open question.
+            if kind == "limitation list" and text:
+                self.limitations.append((self.anchor, kind, text[:640]))
+            elif cue := LIMITATION.search(text):
+                start = max(0, cue.start() - 160)
+                self.limitations.append((self.anchor, cue[0], text[start:start + 640]))
             for match in QUESTION.finditer(text):
                 if match.end() <= end:
                     continue
@@ -547,9 +566,11 @@ def questions(ids):
                 raise ValueError("No LaTeXML paragraphs found")
             hits = [[url + ("#" + anchor if anchor else ""), cue, excerpt]
                     for anchor, cue, excerpt in parser.hits]
+            limitations = [[url + ("#" + anchor if anchor else ""), cue, excerpt]
+                           for anchor, cue, excerpt in parser.limitations]
             resolutions = [link for link, _, excerpt in hits if RESOLUTION.search(excerpt)]
             print(json.dumps(dict(feed="arXiv question cues", paper=paper,
-                                  sampled=parser.sampled, hits=hits,
+                                  sampled=parser.sampled, hits=hits, limitations=limitations,
                                   resolutionLanguage=resolutions), ensure_ascii=False))
         except (OSError, subprocess.SubprocessError, ValueError) as err:
             failed = True
