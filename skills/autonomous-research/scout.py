@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -384,12 +385,47 @@ def read_receipts(targets):
     return [item for item in data["data"]["repository"].values() if item]
 
 
-def review_order(review, paired, citations, hits, unresolved):
+def fill_reply_gaps(openings, comments):
+    """Check older discussions displaced by other issues and PRs in the global feed."""
+    counts = Counter(c["html_url"].split("#")[0] for c in comments)
+    gaps = {url for url, (_, total) in openings.items() if counts[url] < total}
+    if not gaps:
+        return {}
+    fields = []
+    for url in sorted(gaps):
+        n = int(url.rsplit("/", 1)[1])
+        fields.append(f"r{n}:issue(number:{n})" +
+                      "{url comments(last:20){totalCount nodes{url updatedAt body}}}")
+    query = ('query { repository(owner:"' + ORG + '",name:"trureturing-research"){'
+             + " ".join(fields) + "} }")
+    try:
+        data = json.loads(subprocess.check_output(
+            ["gh", "api", "graphql", "-f", "query=" + query], timeout=30))
+        seen = {c["html_url"] for c in comments}
+        for item in data["data"]["repository"].values():
+            if not item:
+                continue
+            url, replies = item["url"], item["comments"]
+            for row in replies["nodes"]:
+                if row["url"] not in seen:
+                    comments.append(dict(html_url=row["url"], updated_at=row["updatedAt"],
+                                         body=row["body"]))
+                    seen.add(row["url"])
+                    counts[url] += 1
+            if counts[url] == replies["totalCount"]:
+                gaps.discard(url)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as err:
+        return dict(partialThreads=sorted(gaps), replyLookupError=str(err))
+    return dict(partialThreads=sorted(gaps))
+
+
+def review_order(review, paired, citations, hits, unresolved, partial):
     """Rank threads by sampled links. Keep every uncovered permalink in review."""
     handed_off = {source.split("#")[0] for source, *_ in paired}
     mentioned = {source.split("#")[0] for source, *_ in citations}
     mentioned.update(hit["source"].split("#")[0] for hit in hits if hit["mentions"])
     mentioned.update(thread for thread, _ in unresolved)
+    mentioned.update(partial)
     order = dict(noSampledLink=[], checkReferences=[], followUps=[])
     for thread in review:
         if thread in handed_off:
@@ -404,11 +440,13 @@ def review_order(review, paired, citations, hits, unresolved):
 def handoff_links(references, terms, openings, mentions, comments=None):
     """Distinguish a citation of prior work from a two-way issue link."""
     discovery = comments is None
+    extra = {}
     if discovery:
         comments = get(f"repos/{ORG}/trureturing-research/issues/comments?"
                        "sort=updated&direction=desc&per_page=100")
+        extra = fill_reply_gaps(openings, comments)
     replies, hits, receipts = {}, [], set()
-    topics = {url: term for url, _, _, term, _ in openings}
+    topics = {url: term for url, (term, _) in openings.items()}
     for comment in comments:
         link = comment["html_url"]
         thread = link.split("#")[0]
@@ -434,16 +472,19 @@ def handoff_links(references, terms, openings, mentions, comments=None):
     # The two recent windows advance at different rates. A receipt alone
     # cannot tell us which proof (opening or reply) the request actually cites.
     known = {target for _, target, _ in references}
-    missing = {target for _, target in receipts} - known
-    extra = {}
+    # Older handoffs used prose rather than the publisher's standalone line.
+    # Require the target to cite the same thread before pairing either kind.
+    links = receipts | {(thread, url) for thread, url in replies if thread in topics}
+    missing = sorted({target for _, target in links} - known)
     if discovery and missing:
         try:
-            items = read_receipts(missing)
+            items = [item for i in range(0, len(missing), 100)
+                     for item in read_receipts(missing[i:i + 100])]
             extra["receiptLookups"] = len(items)
             references = references + [
                 [source, item["url"], item["state"].lower()]
                 for item in items for source in request_sources(item)
-                if (source.split("#")[0], item["url"]) in receipts]
+                if (source.split("#")[0], item["url"]) in links]
         except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as err:
             extra["backlinkError"] = str(err)
     cited = {}
@@ -467,7 +508,8 @@ def handoff_links(references, terms, openings, mentions, comments=None):
             review.setdefault(link.split("#")[0], []).append(link)
     return dict(handoffs=paired, citations=citations, researchCommentsSampled=len(comments),
                 researchReplies=hits, reviewByThread=review,
-                reviewOrder=review_order(review, paired, citations, hits, receipts),
+                reviewOrder=review_order(review, paired, citations, hits, receipts,
+                                         extra.get("partialThreads", [])),
                 unresolvedReceipts=sorted(receipts), **extra)
 
 
@@ -561,7 +603,7 @@ def check_thread(number):
     refs = [[s, target, x["state"]] for target, x in found.items()
             for s in request_sources(x) if s.split("#")[0] == url]
     rows = [[url, opening["updated_at"], opening["state"], "thread", opening["title"]]]
-    links = handoff_links(refs, [], rows, {}, list(comments.values()))
+    links = handoff_links(refs, [], {url: ("thread", len(comments))}, {}, list(comments.values()))
     links.update(related_problems(opening, comments.values(), recent, refs))
     scan("Research thread", rows, requests={t: found[t]["title"] for _, t, _ in refs}, **links)
 
@@ -591,14 +633,14 @@ def threads(query, terms, openings, mentions):
                           and term.casefold() in prose.casefold()), None)
         if match:
             rows.append([url, x["updated_at"], x["state"], match, x["title"]])
-    if query == f"repo:{ORG}/trureturing-research is:issue":
-        openings.extend(rows)
+            if query == f"repo:{ORG}/trureturing-research is:issue":
+                openings[url] = (match, x["comments"])
     links = dict(handoffs=[])
     failed = False
     if query == f"repo:{ORG}/trureturing-requests is:issue":
         try:
             links = handoff_links(references, terms, openings, mentions)
-            failed = "backlinkError" in links
+            failed = "backlinkError" in links or "replyLookupError" in links
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
             links.update(citations=references, backlinkError=str(err))
             failed = True
@@ -662,7 +704,7 @@ def main():
     feeds += [(problems, ("all", t)) for t in terms]
     if not args.term:
         feeds += [(problems, ("all", "", None, subject)) for subject in SUBJECTS]
-    openings, mentions, origins = [], {}, {}
+    openings, mentions, origins = {}, {}, {}
     feeds.append((books, (stems, terms)))
     book_terms = args.term or ["无前驱", "元胞自动机", "自动机", "图灵机", "可计算性",
                                "计算复杂性", "计算复杂度", "通信复杂度", "停机问题",
