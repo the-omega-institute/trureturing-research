@@ -174,6 +174,8 @@ Keep the original target in view. If a conjecture narrows the possible range of 
 
 ## Test and revise
 
+**When pruning a search**, separate rejecting the current candidate from excluding all its extensions. Compare surviving sets on a small instance. For any bound you introduce, check whether the cheapest completion it assumes is legal. Try to find a branch that can be discarded even though the test fails. Call the test sufficient unless you prove the converse.
+
 - Before passing from a sampled average to an integral, bound the contribution of the closest grid points to any singularity. State which parameters stay fixed. For a joint limit, test cross terms under the actual weights, including parameters that grow together with fixed difference. If a test fails, withdraw the failed inference and justify the replacement.
 
 Specify the claim, competing baseline and a falsifying observation before the experiment. Use the original observable, units, rounding and input constraints. Separate observations, deductions and conjectures.
