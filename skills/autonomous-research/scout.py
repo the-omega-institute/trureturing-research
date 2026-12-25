@@ -363,11 +363,25 @@ def check_papers(ids):
                                  ensure_ascii=False), flush=True)
 
 
-def review_order(review, paired, citations, hits):
+def read_receipts(targets):
+    """Read issue bodies named by publisher receipts in one bounded query."""
+    fields = []
+    for url in sorted(targets):
+        number = int(url.rsplit("/", 1)[1])
+        fields.append(f"r{number}:issue(number:{number}){{url state body}}")
+    query = ('query { repository(owner:"' + ORG + '",name:"trureturing-requests"){'
+             + " ".join(fields) + "} }")
+    data = json.loads(subprocess.check_output(
+        ["gh", "api", "graphql", "-f", "query=" + query], timeout=30))
+    return [item for item in data["data"]["repository"].values() if item]
+
+
+def review_order(review, paired, citations, hits, unresolved):
     """Rank threads by sampled links. Keep every uncovered permalink in review."""
     handed_off = {source.split("#")[0] for source, *_ in paired}
     mentioned = {source.split("#")[0] for source, *_ in citations}
     mentioned.update(hit["source"].split("#")[0] for hit in hits if hit["mentions"])
+    mentioned.update(thread for thread, _ in unresolved)
     order = dict(noSampledLink=[], checkReferences=[], followUps=[])
     for thread in review:
         if thread in handed_off:
@@ -381,14 +395,12 @@ def review_order(review, paired, citations, hits):
 
 def handoff_links(references, terms, openings, mentions, comments=None):
     """Distinguish a citation of prior work from a two-way issue link."""
-    if comments is None:
+    discovery = comments is None
+    if discovery:
         comments = get(f"repos/{ORG}/trureturing-research/issues/comments?"
                        "sort=updated&direction=desc&per_page=100")
-    replies, hits = {}, []
+    replies, hits, receipts = {}, [], set()
     topics = {url: term for url, _, _, term, _ in openings}
-    cited = {}
-    for source, target, _ in references:
-        cited.setdefault(source, []).append(target)
     for comment in comments:
         link = comment["html_url"]
         thread = link.split("#")[0]
@@ -405,15 +417,36 @@ def handoff_links(references, terms, openings, mentions, comments=None):
         # publisher's standalone receipt, never prose containing a request URL.
         receipt = len(targets) == 1 and body.strip() == (
             f"The formalization request and acceptance criteria are in {targets[0]}.")
+        if receipt:
+            receipts.add((thread, targets[0]))
         if not receipt and (match or thread in topics):
             hits.append(dict(source=link, updated=comment["updated_at"],
                              term=match or topics[thread], matchedIn="reply" if match else "opening",
-                             citedBy=cited.get(link, []), mentions=sorted(set(targets))))
+                             mentions=sorted(set(targets))))
+
+    # The two recent windows advance at different rates. A receipt alone
+    # cannot tell us which proof (opening or reply) the request actually cites.
+    known = {target for _, target, _ in references}
+    missing = {target for _, target in receipts} - known
+    extra = {}
+    if discovery and missing:
+        try:
+            items = read_receipts(missing)
+            extra["receiptLookups"] = len(items)
+            references = references + [
+                [source, item["url"], item["state"].lower()]
+                for item in items for source in request_sources(item)
+                if (source.split("#")[0], item["url"]) in receipts]
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as err:
+            extra["backlinkError"] = str(err)
+    cited = {}
     paired, citations = [], []
     for source, target, state in references:
+        cited.setdefault(source, []).append(target)
         reply = replies.get((source.split("#")[0], target))
         if reply:
             paired.append([source, target, state, reply])
+            receipts.discard((source.split("#")[0], target))
         else:
             citations.append([source, target, state])
     # Group the reading list by thread, but compare exact proof permalinks.
@@ -422,11 +455,13 @@ def handoff_links(references, terms, openings, mentions, comments=None):
     review = {url: [url] for url in topics if url not in linked}
     for hit in hits:
         link = hit["source"]
+        hit["citedBy"] = cited.get(link, [])
         if link not in linked:
             review.setdefault(link.split("#")[0], []).append(link)
     return dict(handoffs=paired, citations=citations, researchCommentsSampled=len(comments),
                 researchReplies=hits, reviewByThread=review,
-                reviewOrder=review_order(review, paired, citations, hits))
+                reviewOrder=review_order(review, paired, citations, hits, receipts),
+                unresolvedReceipts=sorted(receipts), **extra)
 
 
 def request_sources(item):
@@ -535,6 +570,7 @@ def threads(query, terms, openings, mentions):
     if query == f"repo:{ORG}/trureturing-requests is:issue":
         try:
             links = handoff_links(references, terms, openings, mentions)
+            failed = "backlinkError" in links
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
             links.update(citations=references, backlinkError=str(err))
             failed = True
