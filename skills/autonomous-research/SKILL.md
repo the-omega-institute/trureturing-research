@@ -74,7 +74,7 @@ For a coverage guarantee, count unused placements after each step. If the best p
 
 Work from public evidence and the user's scope. Honor time, resource, topic and publication limits. Reuse a live handle. No new standing jobs. Leave community assignments and private reviews to their owners. Filing a Requests issue does not authorize assignment, implementation or merging.
 
-**Under a compute limit**, run a small decisive case first in a separate command. Print and check its result before extending the range. Use elapsed time and scaling to decide what fits. Enforce the remaining budget with a deadline and report any unfinished range. For an expensive extension, try a single predicted value against a competing witness before a full scan.
+**Under a compute limit**, use one elapsed-time budget across attempts. Run a small decisive case separately and check its cost before scaling up. For an expensive extension, first test a predicted value against a competing witness. Reuse one short program and list each invocation's arguments. Enforce the remaining time on each run. Print elapsed time and the last completed case at checkpoints. After interruption, report only completed checkpoints from commands shown. Name the first unfinished case.
 
 **Before the first GET**, filter in the retrieval command even for a single URL. Search full issue bodies but print a compact index, then read selected discussions in full. Pipe web pages directly into an HTML parser. Never dump raw HTML. For a targeted paper check, select named statements, bounds and nearby proof steps with page numbers. Avoid whole pages matched by common words or variables. Flag missing or truncated evidence.
 
