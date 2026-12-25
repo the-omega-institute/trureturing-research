@@ -261,11 +261,14 @@ ARXIV = re.compile(r"\b(?:arxiv\.org/(?:abs|pdf|html)/|arxiv:\s*|10\.48550/arxiv
 L4H = re.compile(r"(?<![A-Za-z0-9_-])L4H-\d{8}-\d{6}-[A-Za-z0-9_-]+")
 
 
-def index_sources(mentions, url, text):
+def index_sources(mentions, url, text, problem_ids=()):
+    """Index all mentions and return the first exact ID from this round's sample."""
     for paper in ARXIV.findall(text):
         mentions.setdefault(paper, set()).add(url)
-    for problem in L4H.findall(text):
+    problems = L4H.findall(text)
+    for problem in problems:
         mentions.setdefault(problem, set()).add(url)
+    return next((pid for pid in problems if pid in problem_ids), None)
 
 
 def origin_reference(item):
@@ -489,7 +492,7 @@ def review_order(review, paired, citations, hits, unresolved, partial):
     return order
 
 
-def handoff_links(references, terms, openings, mentions, comments=None):
+def handoff_links(references, terms, openings, mentions, comments=None, *, problem_ids=()):
     """Distinguish a citation of prior work from a two-way issue link."""
     discovery = comments is None
     extra = {}
@@ -505,12 +508,12 @@ def handoff_links(references, terms, openings, mentions, comments=None):
         if not thread.startswith(f"https://github.com/{ORG}/trureturing-research/issues/"):
             continue  # The repository comments endpoint also includes PR discussions.
         body = comment["body"] or ""
-        index_sources(mentions, link, body)
+        problem = index_sources(mentions, link, body, problem_ids)
         targets = request_urls(body)
         for url in targets:
             replies.setdefault((thread, url), link)
         prose = re.sub(r"https?://\S+|trureturing", " ", body, flags=re.I)
-        match = next((t for t in terms if t.casefold() in prose.casefold()), None)
+        match = next((t for t in terms if t.casefold() in prose.casefold()), problem)
         # A proof need not repeat the topic of its parent. Ignore only the
         # publisher's standalone receipt, never prose containing a request URL.
         receipt = len(targets) == 1 and body.strip() == receipt_text(targets[0])
@@ -660,15 +663,16 @@ def check_thread(number):
     scan("Research thread", rows, requests={t: found[t]["title"] for _, t, _ in refs}, **links)
 
 
-def threads(query, terms, openings, mentions):
+def threads(query, terms, openings, mentions, *, problem_ids=()):
     params = urlencode(dict(q=query, sort="updated", order="desc", per_page=100))
     data = get("search/issues?" + params)
     rows, references = [], []
     for x in data["items"]:
         body = x["body"] or ""
         url = x["html_url"]
+        problem = None
         if url.startswith(f"https://github.com/{ORG}/trureturing-"):
-            index_sources(mentions, url, x["title"] + "\n" + body)
+            problem = index_sources(mentions, url, x["title"] + "\n" + body, problem_ids)
         if f"/{ORG}/trureturing-requests/issues/" in url:
             for source in request_sources(x):
                 references.append([source, url, x["state"]])
@@ -679,10 +683,12 @@ def threads(query, terms, openings, mentions):
             title += " " + url
         prose = re.sub(r"https?://\S+|trureturing", " ", body, flags=re.I)
         match = next((term for term in terms if term.casefold() in title.casefold()), None)
+        # A proof can name a sampled registration only in its source link.
+        # Keep it in review until the usual reciprocal link check succeeds.
         if not match:
             match = next((term for term in terms
                           if term not in {"comput", "automat"}
-                          and term.casefold() in prose.casefold()), None)
+                          and term.casefold() in prose.casefold()), problem)
         if match:
             rows.append([url, x["updated_at"], x["state"], match, x["title"]])
             if query == f"repo:{ORG}/trureturing-research is:issue":
@@ -691,7 +697,7 @@ def threads(query, terms, openings, mentions):
     failed = False
     if query == f"repo:{ORG}/trureturing-requests is:issue":
         try:
-            links = handoff_links(references, terms, openings, mentions)
+            links = handoff_links(references, terms, openings, mentions, problem_ids=problem_ids)
             failed = "backlinkError" in links or "replyLookupError" in links
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
             links.update(citations=references, backlinkError=str(err))
@@ -779,6 +785,8 @@ def main():
             requested_paper = True
         try:
             context = {"mentions": mentions} if fn in (threads, papers) else {}
+            if fn is threads and not args.term:
+                context["problem_ids"] = seen_problems
             if fn is problems:
                 context.update(seen=seen_problems, origins=None if args.term else origins)
             if fn(*params, **context):
