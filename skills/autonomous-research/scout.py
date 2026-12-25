@@ -440,7 +440,7 @@ RESOLUTION = re.compile(r"\b(?:resolv(?:e[ds]?|ing)|answer(?:s|ed|ing)?|"
 
 
 class PaperQuestions(HTMLParser):
-    """Keep bounded excerpts around author cues in LaTeXML paragraphs."""
+    """Keep bounded excerpts from LaTeXML paragraphs and named statements."""
 
     def __init__(self):
         super().__init__()
@@ -449,14 +449,31 @@ class PaperQuestions(HTMLParser):
         self.hits = []
         self.list_intro = False
         self.lists = []
+        self.statement_depth = 0
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        classes = (attrs.get("class") or "").split()
+        if tag == "div":
+            if self.statement_depth:
+                self.statement_depth += 1
+            elif "ltx_theorem" in classes:
+                self.statement_depth = 1
+                self.statement_id = attrs.get("id")
+                self.statement = []
+                self.statement_math = False
+                self.has_heading = False
+                self.statement_start = len(self.hits)
+        if self.statement_depth and "ltx_title_theorem" in classes:
+            self.has_heading = True
+        if self.statement_depth and tag == "math":
+            self.statement.append(attrs.get("alttext") or "[math]")
+            self.statement_math = True
         if tag in ("ol", "ul"):
             self.lists.append(self.list_intro)
         if tag not in ("div", "span"):
             self.list_intro = False
-        if tag == "p" and "ltx_p" in (attrs.get("class") or "").split():
+        if tag == "p" and "ltx_p" in classes:
             self.anchor = attrs.get("id") or ""
             self.parts = []
             self.math = False
@@ -465,12 +482,28 @@ class PaperQuestions(HTMLParser):
             self.math = True  # Skip the rendered copy and the TeX annotation.
 
     def handle_data(self, data):
+        if self.statement_depth and not self.statement_math:
+            self.statement.append(data)
         if self.anchor is not None and not self.math:
             self.parts.append(data)
         elif data.strip():
             self.list_intro = False
 
     def handle_endtag(self, tag):
+        if self.statement_depth:
+            if tag == "math":
+                self.statement_math = False
+            elif tag in ("h3", "h4", "h5", "h6", "p"):
+                self.statement.append(" ")
+            elif tag == "div":
+                self.statement_depth -= 1
+                if not self.statement_depth and self.statement_id and self.has_heading:
+                    # Include display math outside the paragraph. A reference
+                    # to a conjecture inside an ordinary theorem is not a cue.
+                    text = " ".join("".join(self.statement).split())
+                    label = re.match(r"(?:Open )?(?:Conjecture|Question|Problem)\b", text, re.I)
+                    if label:
+                        self.hits.insert(self.statement_start, (self.statement_id, label[0], text[:640]))
         if tag in ("ol", "ul", "li", "section"):
             self.list_intro = False
             if tag in ("ol", "ul") and self.lists:
