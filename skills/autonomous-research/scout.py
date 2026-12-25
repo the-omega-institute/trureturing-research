@@ -403,9 +403,14 @@ def problem_sources(origins, mentions):
     return failed
 
 
-def papers(category, mentions, seen=None):
-    query = urlencode(dict(search_query="cat:" + category, sortBy="submittedDate",
-                           sortOrder="descending", max_results=10))
+def papers(category, mentions, seen=None, pages=(1, 1)):
+    first, last = pages
+    start, count = 10 * (first - 1), 10 * (last - first + 1)
+    params = dict(search_query="cat:" + category, sortBy="submittedDate",
+                  sortOrder="descending", max_results=count)
+    if start:
+        params["start"] = start
+    query = urlencode(params)
     root = get("https://export.arxiv.org/api/query?" + query, xml=True)
     rows = [[entry.findtext("{*}" + key) for key in ("id", "updated", "title")]
             for entry in root.findall("{*}entry")]
@@ -425,7 +430,8 @@ def papers(category, mentions, seen=None):
             if feeds - {category}:
                 earlier[url] = sorted(feeds - {category})
             feeds.add(category)
-    scan(category, rows, sampledMentions=cited, earlierFeeds=earlier)
+    scan(category, rows, firstRank=start + 1, requested=count,
+         sampledMentions=cited, earlierFeeds=earlier)
 
 
 QUESTION = re.compile(r"\b(?:open (?:questions?|problems?)|(?:questions?|problems?) open|"
@@ -909,6 +915,8 @@ def threads(query, terms, openings, mentions, *, problem_ids=()):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--term", action="append")
+    parser.add_argument("--arxiv-pages", type=int, nargs=2, metavar=("FIRST", "LAST"),
+                        help="Inclusive pages of ten per category, newest first (default 1 1)")
     parser.add_argument("--questions", metavar="IDvN", action="append",
                         help="Locate question cues in versioned arXiv HTML (repeatable)")
     parser.add_argument("--paper", metavar="ID", action="append",
@@ -918,6 +926,12 @@ def main():
     parser.add_argument("--library", metavar="CHECKOUT",
                         help="Search local trureturing filenames for --term aliases instead of feeds")
     args = parser.parse_args()
+    if args.arxiv_pages:
+        if args.questions or args.paper or args.thread is not None or args.library is not None:
+            parser.error("Use --arxiv-pages only with discovery feeds.")
+        first, last = args.arxiv_pages
+        if not 1 <= first <= last or last - first >= 200 or last > 3000:
+            parser.error("Request 1 to 200 consecutive pages between 1 and 3000.")
     if args.questions:
         if args.term or args.paper or args.thread is not None or args.library is not None:
             parser.error("Use --questions separately from other scans.")
@@ -976,6 +990,7 @@ def main():
               for repo in ("research", "requests")]
     if not args.term:
         feeds.append((problem_sources, (origins, mentions)))
+    pages = args.arxiv_pages or (1, 1)
     feeds += [(papers, (c,)) for c in ("cs.CC", "cs.FL", "cs.LO", "cs.DS", "cs.GT")]
     seen_papers = {}
     failed = False
@@ -990,6 +1005,7 @@ def main():
             context = {"mentions": mentions} if fn in (threads, papers) else {}
             if fn is papers:
                 context["seen"] = seen_papers
+                context["pages"] = pages
             if fn is threads and not args.term:
                 context["problem_ids"] = seen_problems
             if fn is problems:
