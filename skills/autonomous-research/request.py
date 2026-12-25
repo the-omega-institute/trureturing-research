@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 from itertools import chain
+from pathlib import Path
 
 from scout import receipt_text, thread_items
 
@@ -12,11 +13,30 @@ ORG = "the-omega-institute"
 RESEARCH = f"{ORG}/trureturing-research"
 REQUESTS = f"{ORG}/trureturing-requests"
 SOURCE = rf"https://github\.com/{RESEARCH}/issues/([1-9]\d*)(?:#issuecomment-([1-9]\d*))?"
+PROOF_URL = "{{proof_url}}"
 
 
 def gh(*args, body=None):
     return subprocess.run(["gh", *args], input=body, text=True, check=True,
                           stdout=subprocess.PIPE).stdout.strip()
+
+
+def opening(title, body):
+    """Recover a previous run even before GitHub search indexes a new proof."""
+    pages = json.loads(gh("api", f"repos/{RESEARCH}/issues?state=all&per_page=100",
+                          "--paginate", "--slurp"))
+    matches = [item["html_url"] for item in chain.from_iterable(pages)
+               if "pull_request" not in item and item["title"].casefold() == title.casefold()]
+    if len(matches) > 1:
+        raise SystemExit("Compare the matching Research issues before filing.\n" +
+                         "\n".join(matches))
+    url = matches[0] if matches else gh("issue", "create", "-R", RESEARCH,
+                                       "--title", title, "--body-file", "-", body=body)
+    match = re.fullmatch(SOURCE, url)
+    if not match or match[2]:
+        raise SystemExit("Unclear Research issue URL. Reconcile on GitHub before retrying.")
+    print("Proof", url, file=sys.stderr, flush=True)
+    return url
 
 
 def existing(number, source, title, distinct_from):
@@ -70,18 +90,34 @@ def link_back(number, url):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", help="Research issue or proof comment permalink")
+    parser.add_argument("source", help="Research permalink or, with --new-proof, issue title")
     parser.add_argument("title")
+    parser.add_argument("--new-proof", type=Path, metavar="FILE",
+                        help="Also publish a reviewed Research opening. Put {{proof_url}} "
+                             "in the request on stdin.")
     parser.add_argument("--publish", action="store_true")
     parser.add_argument("--link-back", action="store_true",
                         help="With --publish, link the verified request from Research once")
     parser.add_argument("--distinct-from", type=int, action="append", default=[],
                         help="Reviewed different target in the same thread (Requests number)")
     args = parser.parse_args()
-    match = re.fullmatch(SOURCE, args.source)
-    body = sys.stdin.read().strip()
+    body = sys.stdin.read().replace("\r\n", "\n").strip()
     title = args.title.strip()
-    if not match or not title or not re.search(re.escape(args.source) + r"(?![\d#])", body):
+    if args.new_proof:
+        research_title = args.source.strip()
+        proof_body = args.new_proof.read_text(encoding="utf-8").strip()
+        if (not research_title or not title or not proof_body or
+                not re.search(re.escape(PROOF_URL) + r"(?![\w/#])", body) or
+                re.fullmatch(SOURCE, research_title) or args.distinct_from):
+            parser.error("Supply two titles, a proof and a request citing {{proof_url}}. "
+                         "Use a permalink for an existing thread.")
+        if not args.publish:
+            print(research_title, proof_body, title, body, sep="\n\n")
+            return
+        args.source = opening(research_title, proof_body)
+        body = body.replace(PROOF_URL, args.source)
+    match = re.fullmatch(SOURCE, args.source)
+    if not match or not title or not re.search(re.escape(args.source) + r"(?![\w/#])", body):
         parser.error("Supply a title and include the exact Research permalink in the body.")
     if not args.publish:
         print(title, body, sep="\n\n")
@@ -92,6 +128,9 @@ def main():
     proof = json.loads(gh("api", f"repos/{RESEARCH}/issues/{path}"))
     if proof["html_url"] != args.source or "pull_request" in proof:
         parser.error("Research source mismatch.")
+    if args.new_proof and (proof["title"] != research_title or
+                           (proof["body"] or "").replace("\r\n", "\n").strip() != proof_body):
+        raise SystemExit("Research title or proof differs. Review it before filing.")
     url = existing(number, args.source, title, args.distinct_from)
     if not url:
         url = gh("issue", "create", "-R", REQUESTS, "--title", title,
