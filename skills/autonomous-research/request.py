@@ -6,6 +6,8 @@ import subprocess
 import sys
 from itertools import chain
 
+from scout import receipt_text, thread_items
+
 ORG = "the-omega-institute"
 RESEARCH = f"{ORG}/trureturing-research"
 REQUESTS = f"{ORG}/trureturing-requests"
@@ -18,15 +20,13 @@ def gh(*args, body=None):
 
 
 def existing(number, source, title, distinct_from):
-    # Also read recent issues directly because the search index can lag a write.
-    query = f'repo:{REQUESTS} is:issue in:body "trureturing-research/issues/{number}"'
-    hits = json.loads(gh("api", "-X", "GET", "search/issues", "-f", f"q={query}",
-                         "-F", "per_page=100"))
-    if hits["incomplete_results"] or hits["total_count"] != len(hits["items"]):
-        raise SystemExit("Incomplete duplicate search. Inspect related requests manually.")
-    recent = json.loads(gh("api", f"repos/{REQUESTS}/issues?state=all&per_page=100"))
+    try:
+        _, comments, _, found = thread_items(number)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
+        raise SystemExit(f"Could not check existing requests. {err}") from err
+    receipts = {(c["body"] or "").strip() for c in comments.values()}
     related, cited = {}, {}
-    for item in recent + hits["items"]:
+    for item in found.values():
         if "pull_request" in item:
             continue
         if item["title"].casefold() == title.casefold():
@@ -36,7 +36,8 @@ def existing(number, source, title, distinct_from):
         # titles before falling back to a citation, even on a retry.
         if re.search(re.escape(source) + r"(?![\d#])", body):
             cited[item["number"]] = item["html_url"]
-        elif any(n == number for n, _ in re.findall(SOURCE, body)):
+        elif (any(n == number for n, _ in re.findall(SOURCE, body)) or
+              receipt_text(item["html_url"]) in receipts):
             if item["number"] not in distinct_from:
                 related[item["number"]] = item["html_url"]
     if len(cited) == 1:
@@ -56,7 +57,7 @@ def link_back(number, url):
         if re.search(re.escape(url) + r"(?!\d)", item["body"] or ""):
             return item["html_url"]
 
-    body = f"The formalization request and acceptance criteria are in {url}."
+    body = receipt_text(url)
     written = gh("issue", "comment", thread["html_url"], "--body-file", "-", body=body)
     match = re.fullmatch(re.escape(thread["html_url"]) + r"#issuecomment-(\d+)", written)
     if not match:
