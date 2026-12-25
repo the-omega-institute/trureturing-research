@@ -1,12 +1,16 @@
 """Read-only discovery. Emit JSON lines with sample sizes, source pointers and gaps."""
 import argparse
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
+import threading
 import time
 import xml.etree.ElementTree as ET
+import zlib
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -153,6 +157,48 @@ def problems(status, term="", stems=None, subject="", *, seen, origins=None):
     return bool(errors)
 
 
+def archive_books(sha, files, terms, truncated, reason):
+    """Read one pinned archive without unpacking it or trusting path names alone."""
+    pending = {p: blob for p, blob in files.items() if p.startswith("books/")}
+    expected = len(pending)
+    hits = {term: [] for term in terms}
+    cmd = ["gh", "api", f"{BOOKS}/tarball/{sha}"]
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:
+        timeout = threading.Timer(180, proc.kill)
+        timeout.start()
+        try:
+            with tarfile.open(fileobj=proc.stdout, mode="r|gz") as archive:
+                for member in archive:
+                    path = member.name.partition("/")[2]
+                    if path not in pending or not member.isfile():
+                        continue
+                    raw = archive.extractfile(member).read()
+                    header = f"blob {len(raw)}\0".encode()
+                    if hashlib.sha1(header + raw).hexdigest() != pending[path]:
+                        continue
+                    text = raw.decode("utf-8").casefold()
+                    del pending[path]
+                    for term in hits:
+                        if term.casefold() in text:
+                            hits[term].append([path])
+            # Drain any trailing archive padding before checking gh's exit status.
+            while proc.stdout.read(65536):
+                pass
+            if proc.wait():
+                raise subprocess.CalledProcessError(proc.returncode, cmd)
+        finally:
+            timeout.cancel()
+            if proc.poll() is None:
+                proc.kill()
+    incomplete = truncated or bool(pending)
+    for term, paths in hits.items():
+        scan("Books text " + term, sorted(paths)[:30], sha=sha, source="archive",
+             searchError=reason, verifiedFiles=expected - len(pending),
+             matched=len(paths), unverified=len(pending), missing=sorted(pending)[:10],
+             incomplete=incomplete, truncated=incomplete or len(paths) > 30)
+    return incomplete
+
+
 def books(stems, terms):
     sha = get(BOOKS + "/commits/HEAD")["sha"]
     tree = get(f"{BOOKS}/git/trees/{sha}?recursive=1")
@@ -161,8 +207,8 @@ def books(stems, terms):
          truncated=tree["truncated"])
     # Code search uses an asynchronous index of the default branch. Only
     # present hits whose blob is also in the pinned Books tree.
-    failed = False
-    for term in dict.fromkeys(terms):
+    terms = list(dict.fromkeys(terms))
+    for index, term in enumerate(terms):
         query = f'repo:{ORG}/trureturing-books path:books extension:md in:file "{term}"'
         try:
             data = get("search/code?" + urlencode(dict(q=query, per_page=30)))
@@ -172,9 +218,15 @@ def books(stems, terms):
                  unverified=len(items) - len(hits), incomplete=data["incomplete_results"],
                  truncated=tree["truncated"] or len(items) < data["total_count"])
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as err:
-            print(json.dumps(dict(failed="Books text", term=term, sha=sha, error=str(err))))
-            failed = True
-    return failed
+            remaining = terms[index:]
+            try:
+                return archive_books(sha, files, remaining, tree["truncated"], str(err))
+            except (OSError, subprocess.SubprocessError, tarfile.TarError, zlib.error, EOFError,
+                    ValueError) as fallback:
+                print(json.dumps(dict(failed="Books text", terms=remaining, sha=sha,
+                                      searchError=str(err), error=str(fallback))))
+                return True
+    return False
 
 
 def book_activity(kind, terms):
